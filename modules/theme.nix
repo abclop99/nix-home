@@ -328,6 +328,18 @@ in
       # isn't registered on this system (no gnome-settings-daemon). HM's
       # activation phase writes the color-scheme directly to dconf, which
       # libadwaita apps observe on next launch.
+      # The wpaperctl line below is load-bearing, unlike the eww reload beside
+      # it: a specialisation swap repoints eww.scss and the watcher fires
+      # anyway, but nothing in the wallpaper config depends on theme.variant,
+      # so wallpaper.toml is the same store path in both specialisations and
+      # sd-switch correctly leaves wpaperd alone. Without the call, a theme
+      # transition would not change the wallpaper at all.
+      #
+      # `|| true` is mandatory rather than defensive. wpaperctl panics outright
+      # when the daemon socket is absent -- normal during a restart in flight
+      # or a session teardown overlapping a transition -- and under this
+      # script's `set -e` plus the ERR trap, a wallpaper that merely failed to
+      # shuffle would raise a critical "theme switch failed" popup.
       darkModeScripts.switch-theme = ''
         set -euo pipefail
         trap '${pkgs.libnotify}/bin/notify-send -u critical "theme switch failed" "dark mode"' ERR
@@ -335,6 +347,7 @@ in
         ${config.home.profileDirectory}/bin/home-manager switch \
           --flake /home/abclop99/.config/home-manager#abclop99 \
           --specialisation dark
+        ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true
       '';
       lightModeScripts.switch-theme = ''
@@ -344,6 +357,7 @@ in
         ${config.home.profileDirectory}/bin/home-manager switch \
           --flake /home/abclop99/.config/home-manager#abclop99 \
           --specialisation light
+        ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true
       '';
     };

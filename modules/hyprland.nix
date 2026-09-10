@@ -243,6 +243,12 @@ in {
 					"$mod, RETURN, exec, $terminal"
 					", Print, exec, grimblast copy area"
 					"$mod, L, exec, $lock"
+					# Shuffle the wallpaper now. With no monitor argument this
+					# advances every output, and each keeps its own queue, so the
+					# two land on different images. wpaperctl comes from
+					# services.wpaperd.package so the CLI can never be a different
+					# version from the daemon.
+					"$mod, B, exec, ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper"
 
 					## Keybinds for window managment
 					# Close window
