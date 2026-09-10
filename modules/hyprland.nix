@@ -5,6 +5,12 @@ let
 	# and CLAUDE.md. Empty on machines with no host-specific binds → no-op.
 	private = import ../private/hyprland.nix;
 
+	# theme.palette carries the leading '#' that CSS wants; Hyprland's rgb()
+	# takes bare hex. A malformed colour there is a silent config error, not a
+	# build failure, so this conversion is done once rather than by hand.
+	hex = lib.removePrefix "#";
+	inherit (config.theme) palette;
+
 	# GSettings schema dirs to hand the session; see the GSETTINGS_SCHEMA_DIR env
 	# entry below for why. nixpkgs installs these under share/gsettings-schemas/
 	# <name>/, one level deeper than the share/glib-2.0/schemas that GLib scans.
@@ -160,22 +166,25 @@ in {
 					gaps_in = 5;
 					gaps_out = 20;
 
-					# Verbatim from the config Hyprland ships -- the one embedded
-					# in the binary, which is also what safe mode loads, hence the
-					# familiar cyan-to-green. It is NOT what an unset key falls
-					# back to: Hyprland's compiled-in default for col.active_border
-					# is plain white at border_size 1, which is what this config
-					# had while it set no border keys at all.
+					# border_size and the 45deg gradient are the shipped config's
+					# shape; the colours are Catppuccin's, so they follow darkman
+					# between Latte and Frappe -- which the stock cyan-to-green
+					# cannot, its hexes having been picked against a dark
+					# background only.
 					#
-					# A starting point, not a destination. These are fixed hexes
-					# chosen against a dark background, so they cannot follow
-					# darkman the way a config.theme.palette gradient would; note
-					# palette values carry the leading '#' that CSS wants while
-					# Hyprland's rgb() takes bare hex, and a malformed colour is a
-					# silent config error rather than a build failure.
+					# mauve -> blue rather than a translation of the stock
+					# cyan-to-green (which would be teal -> green): the pair is
+					# the more recognisably Catppuccin one, and the accents keep
+					# their own lightness spread in both flavours. The contrast
+					# rules elsewhere in this repo do not apply -- they are about
+					# text against `base`, and a border is judged against the
+					# wallpaper behind it.
+					#
+					# Inactive is surface1, a step up from the window background,
+					# so an unfocused border reads as present but subordinate.
 					border_size = 2;
-					"col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
-					"col.inactive_border" = "rgba(595959aa)";
+					"col.active_border" = "rgb(${hex palette.mauve}) rgb(${hex palette.blue}) 45deg";
+					"col.inactive_border" = "rgb(${hex palette.surface1})";
 
 					# Enable hy3 layout
 					layout = "hy3";
