@@ -160,6 +160,23 @@ in {
 					gaps_in = 5;
 					gaps_out = 20;
 
+					# Verbatim from the config Hyprland ships -- the one embedded
+					# in the binary, which is also what safe mode loads, hence the
+					# familiar cyan-to-green. It is NOT what an unset key falls
+					# back to: Hyprland's compiled-in default for col.active_border
+					# is plain white at border_size 1, which is what this config
+					# had while it set no border keys at all.
+					#
+					# A starting point, not a destination. These are fixed hexes
+					# chosen against a dark background, so they cannot follow
+					# darkman the way a config.theme.palette gradient would; note
+					# palette values carry the leading '#' that CSS wants while
+					# Hyprland's rgb() takes bare hex, and a malformed colour is a
+					# silent config error rather than a build failure.
+					border_size = 2;
+					"col.active_border" = "rgba(33ccffee) rgba(00ff99ee) 45deg";
+					"col.inactive_border" = "rgba(595959aa)";
+
 					# Enable hy3 layout
 					layout = "hy3";
 				};
