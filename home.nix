@@ -13,6 +13,7 @@
     ./modules/librewolf.nix
     ./modules/vscode.nix
     ./modules/theme.nix
+    ./modules/wallpaper.nix
   ];
 
   config = {
