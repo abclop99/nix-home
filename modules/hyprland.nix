@@ -10,6 +10,7 @@ let
 	# build failure, so this conversion is done once rather than by hand.
 	hex = lib.removePrefix "#";
 	inherit (config.theme) palette;
+	isLight = config.theme.variant == "latte";
 
 	# GSettings schema dirs to hand the session; see the GSETTINGS_SCHEMA_DIR env
 	# entry below for why. nixpkgs installs these under share/gsettings-schemas/
@@ -201,10 +202,26 @@ in {
 						vibrancy = 0.1696;
 					};
 
-					# drop_shadow = true;
-					# shadow_range = 4;
-					# shadow_render_power = 3;
-					# "col.shadow" = "rgba(1a1a1aee)";
+					# Frappe's is the conventional dark drop, at the compiled
+					# defaults, written out so the two flavours sit side by side.
+					#
+					# Latte's is a pale rim in `base`, doing a different job. A
+					# border can't glow on Latte: the window is L 0.958 (OKLCH),
+					# and of saturated sRGB only pure yellow is lighter. So a
+					# dark accent has near-white on one side and a dark
+					# wallpaper on the other -- the polarity flips across 2px,
+					# and it reads as neither. `base` outside the border too
+					# gives it light on both sides, Frappe's geometry mirrored:
+					# the accent then sits ~0.40 L from each neighbour, against
+					# Frappe's ~0.44. Range and alpha are the smallest that
+					# still register; only the first pixel or two outside the
+					# border has to be light.
+					shadow = {
+						enabled = true;
+						range = if isLight then 6 else 4;
+						render_power = if isLight then 2 else 3;
+						color = if isLight then "rgba(${hex palette.base}88)" else "rgba(1a1a1aee)";
+					};
 				};
 
 				misc = {
