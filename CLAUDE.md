@@ -80,7 +80,7 @@ The file is a plain 0600 nix.conf fragment beside the HM-managed `~/.config/nix/
 - **`home.nix`** — Main HM module. Takes `{ pkgs, inputs, ... }`. Imports all sub-modules, declares core identity (username, XDG, SSH, fontconfig), sets `programs.home-manager.path = inputs.home-manager` so the CLI's `<home-manager/...>` lookups resolve to the flake input.
 - **`modules/`** — Split by concern. Modules that need `inputs` take it explicitly (`packages.nix`); others stick with `{ pkgs, ... }:`:
   - `packages.nix` — All `home.packages` (categorized: fonts, cliTools, apps, gaming, mediaTools, unstable). The `unstable` group holds packages pulled from `inputs.nixpkgs-unstable` (currently just `claude-code`, installed bare — no `programs.claude-code` HM module, since no Claude config is managed through HM; pinned to unstable because stable's lags by weeks). Also enables the HM-managed `programs.zellij`/`zathura`/`mpv` (for Catppuccin theming).
-  - `shell.nix` — Fish, Bash, Atuin, fzf, zoxide, Starship, pay-respects. Also defines the `hm-switch` / `hm-build` fish abbreviations.
+  - `shell.nix` — Fish, Bash, Atuin, fzf, zoxide, direnv (with nix-direnv), Starship, pay-respects. Also defines the `hm-switch` / `hm-build` fish abbreviations. direnv's per-project caches — nix-direnv's saved env and the GC roots that keep a devshell alive — live under `~/.cache/direnv/layouts/`, not in a `.direnv/` inside the project; deleting a folder there releases that project's devshell to the next GC.
   - `editor.nix` — Helix configuration.
   - `terminal.nix` — Kitty terminal.
   - `git.nix` — Git, delta, GitHub CLI, GPG, gitmoji config.

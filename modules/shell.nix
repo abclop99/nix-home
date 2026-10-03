@@ -59,6 +59,23 @@
       ];
     };
 
+    programs.direnv = {
+      enable = true;
+      nix-direnv.enable = true;
+      # Keep each project's cache (nix-direnv's env and GC roots) under one
+      # directory instead of a .direnv/ in the project. Delete a folder there
+      # to let that project's devshell be collected.
+      stdlib = ''
+        declare -A direnv_layout_dirs
+        direnv_layout_dir() {
+          echo "''${direnv_layout_dirs[$PWD]:=$(
+            hash="$(sha1sum - <<< "$PWD" | head -c40)"
+            echo "''${XDG_CACHE_HOME:-$HOME/.cache}/direnv/layouts/$hash''${PWD//[^a-zA-Z0-9]/-}"
+          )}"
+        }
+      '';
+    };
+
     programs.starship = import ./starship.nix;
 
     programs.pay-respects = {
