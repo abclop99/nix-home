@@ -295,13 +295,17 @@
             max-width: none !important;
           }
           #sidebar-box[sidebarcommand="treestyletab_piro_sakura_ne_jp-sidebar-action"] {
+            /* Firefox sets an inline padding-inline-start on the revamped sidebar */
+            padding-inline-start: 0 !important;
             position: relative !important;
             transition: all 100ms !important;
             min-width: var(--thin-tab-width) !important;
             max-width: var(--thin-tab-width) !important;
 
-            /* Dynamically compute z-index to be in front */
-            z-index: calc(var(--browser-area-z-index-tabbox) + 1);
+            /* Dynamically compute z-index to be in front. !important because the
+               revamped sidebar sets its own z-index on #sidebar-box, below the
+               tabbox, and a chrome stylesheet's rule beats a plain userChrome one. */
+            z-index: calc(var(--browser-area-z-index-tabbox) + 1) !important;
           }
           #sidebar-box[sidebarcommand="treestyletab_piro_sakura_ne_jp-sidebar-action"]:hover {
             transition: all 200ms !important;
