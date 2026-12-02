@@ -413,8 +413,8 @@ in {
 					# TODO: Allow fullscreen for P-i-P
 
 					# Fix menus closing in a few applications
-					"match:title ^()$, match:class ^(steam)$, stay_focused true"
-					"match:title ^()$, match:class ^(zoom)$, stay_focused true"
+					"match:class ^(steam)$, stay_focused true"
+					"match:class ^(zoom)$, stay_focused true"
 				];
 				
 			};
