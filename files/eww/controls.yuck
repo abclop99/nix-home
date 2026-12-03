@@ -155,8 +155,8 @@
 		          :onhover     "${EWW_CMD} update pop_icon=${screen}:brightness"
 		          :onhoverlost "${EWW_CMD} update pop_icon=; bash ~/.config/eww/scripts/close-control-popup ${screen} brightness"
 		          :onclick     "${EWW_CMD} update pop_icon=${screen}:brightness; ${EWW_CMD} close popup-${screen}-volume > /dev/null 2>&1; ${EWW_CMD} open brightness-popup --toggle --id popup-${screen}-brightness --screen ${screen} --arg screen=${screen}"
-			        :tooltip "Brightness: ${100 * (backlight?.[screen]?.value ?: 0) / (backlight?.[screen]?.max ?: 1)}%"
-			(brightness-icon :pct {100 * (backlight?.[screen]?.value ?: 0) / (backlight?.[screen]?.max ?: 1)})
+			        :tooltip "Brightness: ${backlight?.[screen]?.percent ?: 1}%"
+			(brightness-icon :pct {backlight?.[screen]?.percent ?: 1})
 		)
 	)
 )
@@ -176,7 +176,7 @@
 		     :orientation "v"
 		     :space-evenly false
 			(scale :class "slider"
-			       :value {100 * (backlight?.[screen]?.value ?: 0) / (backlight?.[screen]?.max ?: 1)}
+			       :value {backlight?.[screen]?.brightness ?: 50}
 			       ; GTK emits value-changed when the scale's value is first set,
 			       ; so every open issues one write before anything is dragged.
 			       ; It is harmless because :value is the CURRENT reading, so the
@@ -187,13 +187,13 @@
 			       ; Keep it anyway -- `eww open brightness-popup --arg
 			       ; screen=<a monitor with no backlight>` still reaches this, and
 			       ; an empty -d makes brightnessctl swallow the next argument.
-			       :onchange "brightnessctl -d ${backlight?.[screen]?.device ?: "none"} set {}% > /dev/null"
+			       :onchange "brightnessctl -d ${backlight?.[screen]?.device ?: "none"} set {}% --exponent > /dev/null"
 			       :orientation "v"
 			       :flipped true
-			       :max 101
+			       :max 100
 			       :min 1
 			)
-			(brightness-icon :pct {100 * (backlight?.[screen]?.value ?: 0) / (backlight?.[screen]?.max ?: 1)})
+			(brightness-icon :pct {backlight?.[screen]?.percent ?: 1})
 		)
 	)
 )

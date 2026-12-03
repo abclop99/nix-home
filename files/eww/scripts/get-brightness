@@ -18,14 +18,20 @@
 #
 # Reading is what clears the notification, so every wake must read every fd it
 # registered -- seeking alone leaves POLLPRI asserted and the loop spins.
+#
+# Requires using `brightnessctl` to get devices and the exponential percentage
 
 import json
 import os
 import re
 import select
+import subprocess
 import sys
 
-SYSFS = "/sys/class/backlight"
+from typing import TypedDict
+from pathlib import Path
+
+SYSFS: Path = Path("/sys/class/backlight")
 
 # card1-eDP-1 -> eDP-1, matching the name Hyprland reports and eww passes as
 # `screen`. Fail closed, the same rule the hyprctl callers follow: a device
@@ -33,27 +39,61 @@ SYSFS = "/sys/class/backlight"
 # hides the widget rather than showing it on a monitor it does not control.
 CONNECTOR = re.compile(r"^card\d+-(.+)$")
 
+class DeviceProperties(TypedDict):
+    name: str # Name of the device
+    base: Path  # Path to the device's file
+    max_brightness: int    # Max brightness
 
-def discover():
-    devices = {}
-    try:
-        names = sorted(os.listdir(SYSFS))
-    except OSError:
-        return devices
-    for name in names:
-        base = os.path.join(SYSFS, name)
-        try:
-            owner = os.path.basename(os.path.realpath(os.path.join(base, "device")))
-            with open(os.path.join(base, "max_brightness")) as f:
-                maximum = int(f.read())
-        except (OSError, ValueError):
+def discover() -> dict[str, DeviceProperties]:
+    """ Discover connected devices and get some of their properties
+    """
+
+    result = subprocess.run(
+        ["brightnessctl", "--machine-readable", "--exponent"],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    rows = [line.split(",") for line in result.stdout.splitlines()]
+
+    devices: dict[str, DeviceProperties] = {}
+
+    for name, _type, _current_brightness, _current_percent, max_brightness in rows:
+        max_brightness = int(max_brightness)
+
+        base = SYSFS / name;
+        screen = get_screen_name(base);
+        if screen is None:
+            print(f"Screen name match not found for {base}", file=sys.stderr)
             continue
-        match = CONNECTOR.match(owner)
-        if match:
-            devices[match.group(1)] = {"device": name, "base": base, "max": maximum}
+
+        device = DeviceProperties(
+            name=name,
+            base=base,
+            max_brightness=max_brightness,
+        )
+
+        devices[screen] = device
+
     return devices
 
+def get_screen_name(base: Path) -> str | None:
+    """Get the screen name from the symlink of base/device using RegEx
+    """
+    owner = os.path.basename(os.path.realpath(os.path.join(base, "device")))
 
+    matches = CONNECTOR.match(owner)
+
+    if matches is None:
+        return
+
+    screen = matches.group(1)
+
+    return screen
+
+# Discovered devices and basic info
+# Key: screen name
 devices = discover()
 
 # poll() with nothing registered returns immediately, so a device-less machine
@@ -64,7 +104,7 @@ if not devices:
     sys.exit(0)
 
 poller = select.poll()
-handles = {}
+handles: dict[str, int] = {}
 for connector, device in devices.items():
     handle = os.open(os.path.join(device["base"], "actual_brightness"), os.O_RDONLY)
     poller.register(handle, select.POLLPRI | select.POLLERR)
@@ -74,16 +114,33 @@ for connector, device in devices.items():
 def emit():
     state = {}
     for connector, device in devices.items():
-        os.lseek(handles[connector], 0, os.SEEK_SET)
+        _ = os.lseek(handles[connector], 0, os.SEEK_SET)
+
         state[connector] = {
-            "device": device["device"],
+            "device": device["name"],
             "value": int(os.read(handles[connector], 32).decode()),
-            "max": device["max"],
+            "max": device["max_brightness"],
+            "percent": get_brightnessctl_percentage(device["name"]),
         }
     print(json.dumps(state), flush=True)
 
+def get_brightnessctl_percentage(device_name: str) -> int:
+    result = subprocess.run(
+        [
+            "brightnessctl", "get",
+            "--device", device_name,
+            "--percentage", "--exponent"
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+
+    percent = int(result.stdout.strip())
+
+    return percent
 
 emit()
 while True:
-    poller.poll()
+    _ = poller.poll()
     emit()
