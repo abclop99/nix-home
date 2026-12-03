@@ -148,8 +148,8 @@
         ];
 
         search = {
-          default = "bing";
-          privateDefault = "ecosia";
+          default = "ecosia";
+          privateDefault = "duckduckgo";
           force = true;
 
           engines = {
