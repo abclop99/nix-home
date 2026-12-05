@@ -886,7 +886,7 @@ in
               # Set monitor backlight to log
               on-timeout = "${pkgs.brightnessctl}/bin/brightnessctl --save set 10% -e"; 
               # Restore monitor backlight
-              on-resume = "${pkgs.brightnessctl}/bin/brightnessctl -r";
+              on-resume = "${pkgs.brightnessctl}/bin/brightnessctl --restore";
             }
 
             {
