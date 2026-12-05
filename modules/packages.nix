@@ -1,14 +1,14 @@
 {
   pkgs,
-  # inputs,
+  inputs,
   ...
 }:
 
 let
-  # pkgs-unstable = import inputs.nixpkgs-unstable {
-  #   inherit (pkgs.stdenv.hostPlatform) system;
-  #   config = import ../nixpkgs-config.nix;
-  # };
+  pkgs-unstable = import inputs.nixpkgs-unstable {
+    inherit (pkgs.stdenv.hostPlatform) system;
+    config = import ../nixpkgs-config.nix;
+  };
 
   fonts = with pkgs; [
     nerd-fonts.fira-code
@@ -83,7 +83,12 @@ let
   ];
 
   # Unstable packages go here
-  unstable = [ ];
+  unstable = with pkgs-unstable; [
+    # OpenCode Desktop and CLI
+    # Need to be up to date to work with SSH (no another instance)
+    opencode
+    opencode-desktop # Stable version uses EOL Electron
+  ];
 in
 {
   config = {
