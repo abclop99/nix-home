@@ -121,6 +121,15 @@ in
     # auto-enables every submodule, which conflicts with the user's existing
     # qt.platformTheme.name="gtk" and the firefox extension config.
     catppuccin = {
+      # warning: catppuccin/nix will soon auto enroll ports using
+      # `catppuccin.autoEnable` and `catppuccin.enable` will act as a global
+      # toggle to disable all ports and catppuccin modifications.
+
+      # you can supress this warning by explicitly setting
+      # `catppuccin.autoEnable` to match your current value of
+      # `catppuccin.enable` and change `catppuccin.enable` to true
+      autoEnable = false;
+
       flavor = config.theme.variant;
       kitty.enable = true;
       # bat, fish and fzf deliberately absent -- see the ANSI note below.

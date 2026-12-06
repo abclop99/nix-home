@@ -39,6 +39,7 @@
 
     programs.fzf = {
       enable = true;
+      historyWidget.command = ""; # Atuin already uses Ctrl+R
       enableFishIntegration = true;
       enableBashIntegration = true;
       # base16 restricts fzf to the terminal's sixteen palette slots. It is not

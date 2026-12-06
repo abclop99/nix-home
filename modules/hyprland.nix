@@ -109,8 +109,8 @@ in
     # Hyprland itself
     wayland.windowManager.hyprland = {
       enable = true;
-      # 26.05 changed the default to "lua"; pin hyprlang to keep our config language.
-      configType = "hyprlang";
+      # Hyprland only uses Lua now
+      configType = "lua";
       xwayland.enable = true;
 
       plugins = with pkgs; [
@@ -468,6 +468,7 @@ in
     # xdg.dataFile symlink so libhyprcursor finds it. (No hyprcursor-format
     # Breeze exists; rose-pine cursors are Breeze-derived and visually similar.)
     home.pointerCursor = {
+      enable = true;
       gtk.enable = true;
       x11.enable = true;
       name = "breeze_cursors";
@@ -483,7 +484,7 @@ in
     # Theme (GTK theme + dconf color-scheme live in modules/theme.nix)
     qt = {
       enable = true;
-      platformTheme.name = "gtk";
+      platformTheme.name = "gtk3";
     };
 
     # Hyprshade configuration
