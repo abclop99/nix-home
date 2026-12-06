@@ -9,7 +9,7 @@
 		(box  :space-evenly true
 			; (label :text "${workspaces}${active_workspaces}" :visible false)
 			(for workspace in workspaces
-				(eventbox :onclick "hyprctl dispatch workspace ${workspace.id} > /dev/null"
+				(eventbox :onclick "hyprctl dispatch 'hl.dsp.focus({ workspace = ${workspace.id} })' > /dev/null"
 									:class "workspace-entry ${workspace.id == (active_workspaces?.[screen] ?: 0) ? "current" : ""} ${workspace.monitor == "" ? "empty" : (workspace.monitor == screen ? "occupied" : "elsewhere")}"
 					(label :text "${workspace.id}")
 				)
