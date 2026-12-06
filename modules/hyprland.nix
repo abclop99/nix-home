@@ -17,6 +17,46 @@ let
   inherit (config.theme) palette;
   isLight = config.theme.variant == "latte";
 
+  # ---- Lua renderer helpers -------------------------------------------------
+  # configType is "lua": every `settings` attribute becomes an hl.<name>(...)
+  # call, and a list becomes one call per element. Hyprland's Lua bind syntax
+  # is "SUPER + SHIFT + Q"; the old hyprlang form was "SUPER SHIFT, Q". The
+  # modifier is kept in one place and the dispatcher is a raw Lua expression
+  # (mkLuaInline), because Hyprland dispatchers are objects, not strings.
+  mod = "SUPER";
+  # `mods` is what follows $mod ("SHIFT", "CTRL SHIFT"); `bare` means the key
+  # carries no modifier at all (Print, media keys, mouse buttons).
+  luaKey =
+    {
+      mods ? "",
+      bare ? false,
+    }:
+    key:
+    if bare then
+      key
+    else if mods == "" then
+      "${mod} + ${key}"
+    else
+      "${mod} + ${lib.concatStringsSep " + " (lib.splitString " " mods)} + ${key}";
+  inline = lib.generators.mkLuaInline;
+  # One hl.bind(...) call. `opts` carries what bindel/bindl/bindm used to say
+  # by key name: locked, repeating, mouse.
+  mkBind =
+    {
+      mods ? "",
+      bare ? false,
+      key,
+      dsp,
+      opts ? null,
+    }:
+    {
+      _args = [
+        (luaKey { inherit mods bare; } key)
+        (inline dsp)
+      ]
+      ++ lib.optional (opts != null) opts;
+    };
+
   # GSettings schema dirs to hand the session; see the GSETTINGS_SCHEMA_DIR env
   # entry below for why. nixpkgs installs these under share/gsettings-schemas/
   # <name>/, one level deeper than the share/glib-2.0/schemas that GLib scans.
@@ -119,7 +159,15 @@ in
       ];
 
       settings = {
+        # Program paths are Lua locals in the generated file (configType is
+        # "lua", which has no `$var` indirection). The bar is not here: it runs
+        # as the eww-daemon and eww-bars user units below.
+        terminal = { _var = "${pkgs.kitty}/bin/kitty"; };
+        menu = { _var = "${pkgs.bemenu}/bin/bemenu-run"; };
+        lock = { _var = "${pkgs.systemd}/bin/loginctl lock-session"; };
+        notif = { _var = "${pkgs.swaynotificationcenter}/bin/swaync"; };
 
+        # Environment. Each entry is hl.env(name, value).
         env = [
           # "LIBVA_DRIVER_NAME,nvidia"
           # "XDG_SESSION_TYPE,wayland"
@@ -129,8 +177,18 @@ in
           # cursors are in force regardless, via `cursor:no_hardware_cursors`
           # at its default of Auto — CLAUDE.md carries the mechanism, and what
           # forcing it to 0 would and would not settle.
-          "HYPRCURSOR_THEME,rose-pine-hyprcursor"
-          "HYPRCURSOR_SIZE,24"
+          {
+            _args = [
+              "HYPRCURSOR_THEME"
+              "rose-pine-hyprcursor"
+            ];
+          }
+          {
+            _args = [
+              "HYPRCURSOR_SIZE"
+              "24"
+            ];
+          }
           # GTK derives its Xft DPI from the org.gnome.desktop.interface
           # GSettings schema (text-scaling-factor). That schema ships in
           # gsettings-desktop-schemas, which is on NO XDG_DATA_DIRS entry here
@@ -155,13 +213,28 @@ in
           # GSETTINGS_SCHEMA_DIR is colon-separated and additive (searched
           # alongside XDG_DATA_DIRS), so this only adds the missing schemas
           # without hiding any other app's.
-          "GSETTINGS_SCHEMA_DIR,${schemaDirs}"
+          {
+            _args = [
+              "GSETTINGS_SCHEMA_DIR"
+              schemaDirs
+            ];
+          }
         ];
 
         monitor = [
           # Laptop display
-          "eDP-1, preferred, 0x0, 1.2" # 1920 / 1.2 = 1600
-          "desc:LG Electronics LG FHD 0x01010101, preferred, 1600x-360, 1.0"
+          {
+            output = "eDP-1"; # 1920 / 1.2 = 1600
+            mode = "preferred";
+            position = "0x0";
+            scale = "1.2";
+          }
+          {
+            output = "desc:LG Electronics LG FHD 0x01010101";
+            mode = "preferred";
+            position = "1600x-360";
+            scale = "1.0";
+          }
           # Xiaomi Mi Monitor, on the mini-DisplayPort. 3840 / 1.5 = 2560 and
           # 2160 / 1.5 = 1440, so the logical size is the same 2560x1440 this
           # ran at before — only the pixel density changes. y = 900 - 1440 =
@@ -195,208 +268,424 @@ in
           # DP-3 does not, so the lists are not nested and the sink's own
           # EDID must have differed. Which physical socket DP-4 is was
           # never determined either.
-          "desc:Xiaomi Corporation Mi Monitor 6732000000074, 3840x2160@60, 1600x-540, 1.5"
+          {
+            output = "desc:Xiaomi Corporation Mi Monitor 6732000000074";
+            mode = "3840x2160@60";
+            position = "1600x-540";
+            scale = "1.5";
+          }
           # Default, any random monitor connected. Automatically placed to the right
-          ",preferred,auto,1"
+          {
+            output = "";
+            mode = "preferred";
+            position = "auto";
+            scale = 1;
+          }
         ];
 
-        general = {
-          gaps_in = 5;
-          gaps_out = 20;
+        # Nested options are one hl.config({ ... }) table. The dotted hyprlang
+        # keys become real nesting: col.active_border is a gradient table.
+        config = {
+          general = {
+            gaps_in = 5;
+            gaps_out = 20;
 
-          # border_size and the 45deg gradient are the shipped config's
-          # shape; the colours are Catppuccin's, so they follow darkman
-          # between Latte and Frappe -- which the stock cyan-to-green
-          # cannot, its hexes having been picked against a dark
-          # background only.
-          #
-          # mauve -> blue rather than a translation of the stock
-          # cyan-to-green (which would be teal -> green): the pair is
-          # the more recognisably Catppuccin one, and the accents keep
-          # their own lightness spread in both flavours. The contrast
-          # rules elsewhere in this repo do not apply -- they are about
-          # text against `base`, and a border is judged against the
-          # wallpaper behind it.
-          #
-          # Inactive is surface1, a step up from the window background,
-          # so an unfocused border reads as present but subordinate.
-          border_size = 2;
-          "col.active_border" = "rgb(${hex palette.mauve}) rgb(${hex palette.blue}) 45deg";
-          "col.inactive_border" = "rgb(${hex palette.surface1})";
+            # border_size and the 45deg gradient are the shipped config's
+            # shape; the colours are Catppuccin's, so they follow darkman
+            # between Latte and Frappe -- which the stock cyan-to-green
+            # cannot, its hexes having been picked against a dark
+            # background only.
+            #
+            # mauve -> blue rather than a translation of the stock
+            # cyan-to-green (which would be teal -> green): the pair is
+            # the more recognisably Catppuccin one, and the accents keep
+            # their own lightness spread in both flavours. The contrast
+            # rules elsewhere in this repo do not apply -- they are about
+            # text against `base`, and a border is judged against the
+            # wallpaper behind it.
+            #
+            # Inactive is surface1, a step up from the window background,
+            # so an unfocused border reads as present but subordinate.
+            border_size = 2;
+            col = {
+              active_border = {
+                colors = [
+                  "rgb(${hex palette.mauve})"
+                  "rgb(${hex palette.blue})"
+                ];
+                angle = 45;
+              };
+              inactive_border = "rgb(${hex palette.surface1})";
+            };
 
-          # Enable hy3 layout
-          layout = "hy3";
-        };
-
-        decoration = {
-          rounding = 5;
-
-          blur = {
-            enabled = true;
-            size = 3;
-            passes = 1;
-
-            vibrancy = 0.1696;
+            # Enable hy3 layout
+            layout = "hy3";
           };
 
-          # Frappe's is the conventional dark drop, at the compiled
-          # defaults, written out so the two flavours sit side by side.
-          #
-          # Latte's is a pale rim in `base`, doing a different job. A
-          # border can't glow on Latte: the window is L 0.958 (OKLCH),
-          # and of saturated sRGB only pure yellow is lighter. So a
-          # dark accent has near-white on one side and a dark
-          # wallpaper on the other -- the polarity flips across 2px,
-          # and it reads as neither. `base` outside the border too
-          # gives it light on both sides, Frappe's geometry mirrored:
-          # the accent then sits ~0.40 L from each neighbour, against
-          # Frappe's ~0.44. Range and alpha are the smallest that
-          # still register; only the first pixel or two outside the
-          # border has to be light.
-          shadow = {
-            enabled = true;
-            range = if isLight then 6 else 4;
-            render_power = if isLight then 2 else 3;
-            color = if isLight then "rgba(${hex palette.base}88)" else "rgba(1a1a1aee)";
+          decoration = {
+            rounding = 5;
+
+            blur = {
+              enabled = true;
+              size = 3;
+              passes = 1;
+
+              vibrancy = 0.1696;
+            };
+
+            # Frappe's is the conventional dark drop, at the compiled
+            # defaults, written out so the two flavours sit side by side.
+            #
+            # Latte's is a pale rim in `base`, doing a different job. A
+            # border can't glow on Latte: the window is L 0.958 (OKLCH),
+            # and of saturated sRGB only pure yellow is lighter. So a
+            # dark accent has near-white on one side and a dark
+            # wallpaper on the other -- the polarity flips across 2px,
+            # and it reads as neither. `base` outside the border too
+            # gives it light on both sides, Frappe's geometry mirrored:
+            # the accent then sits ~0.40 L from each neighbour, against
+            # Frappe's ~0.44. Range and alpha are the smallest that
+            # still register; only the first pixel or two outside the
+            # border has to be light.
+            shadow = {
+              enabled = true;
+              range = if isLight then 6 else 4;
+              render_power = if isLight then 2 else 3;
+              color = if isLight then "rgba(${hex palette.base}88)" else "rgba(1a1a1aee)";
+            };
+          };
+
+          misc = {
+            # Disable hypr-chan
+            force_default_wallpaper = 0;
+            # Variable refresh rate
+            vrr = 1;
+          };
+
+          # Input config
+          input = {
+            # Keyboard layout
+            kb_layout = "us,apl";
+            kb_variant = "norman,";
+            kb_options = "eurosign:e, caps:escape, grp:switch";
+
+            # Enable numlock by default
+            numlock_by_default = true;
+
+            # Touchpad scroll direction
+            touchpad = {
+              natural_scroll = true;
+            };
+
+            # Fix menus closing immediately
+            # mouse_refocus=false;
           };
         };
 
-        misc = {
-          # Disable hypr-chan
-          force_default_wallpaper = 0;
-          # Variable refresh rate
-          vrr = 1;
-        };
-
-        # Define programs to use
-        # The bar is not here: it runs as the eww-daemon and eww-bars user
-        # units below.
-        # "$browser" = "firefox";
-        "$terminal" = "${pkgs.kitty}/bin/kitty";
-        "$menu" = "${pkgs.bemenu}/bin/bemenu-run";
-        "$lock" = "${pkgs.systemd}/bin/loginctl lock-session";
-        "$notif" = "${pkgs.swaynotificationcenter}/bin/swaync";
-
-        # Execute programs at launch
-        "exec-once" = [
-          "$notif"
-
-          # Systray items
-          "${pkgs.keepassxc}/bin/keepassc"
-          "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator"
-          "${pkgs.systemd}/bin/systemctl --user start blueman-applet.service"
-          "${pkgs.antimicrox}/bin/antimicrox --tray"
-        ];
-
-        exec = [
-          "${pkgs.hyprshade}/bin/hyprshade auto"
-        ];
-
-        # Input config
-        input = {
-          # Keyboard layout
-          kb_layout = "us,apl";
-          kb_variant = "norman,";
-          kb_options = "eurosign:e, caps:escape, grp:switch";
-
-          # Enable numlock by default
-          numlock_by_default = true;
-
-          # Touchpad scroll direction
-          touchpad = {
-            natural_scroll = true;
-          };
-
-          # Fix menus closing immediately
-          # mouse_refocus=false;
-        };
-
-        # Super (win) key for modifier
-        "$mod" = "SUPER";
-
-        # Binds
-        # Super key on its own -> menu
-        # bindr = "SUPER, SUPER_L, exec, $menu";
+        # Binds. The old bindel/bindl/bindm key names are now bind options.
         bind = [
           # Keybinds for launching stuff
-          "$mod, SPACE, exec, $menu"
-          "$mod, RETURN, exec, $terminal"
-          ", Print, exec, grimblast copy area"
-          "$mod, L, exec, $lock"
+          (mkBind {
+            key = "SPACE";
+            dsp = "hl.dsp.exec_cmd(menu)";
+          })
+          (mkBind {
+            key = "RETURN";
+            dsp = "hl.dsp.exec_cmd(terminal)";
+          })
+          (mkBind {
+            bare = true;
+            key = "Print";
+            dsp = "hl.dsp.exec_cmd(\"grimblast copy area\")";
+          })
+          (mkBind {
+            key = "L";
+            dsp = "hl.dsp.exec_cmd(lock)";
+          })
           # Shuffle the wallpaper now. With no monitor argument this
           # advances every output, and each keeps its own queue, so the
           # two land on different images. wpaperctl comes from
           # services.wpaperd.package so the CLI can never be a different
           # version from the daemon.
-          "$mod, B, exec, ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper"
+          (mkBind {
+            key = "B";
+            dsp = "hl.dsp.exec_cmd(\"${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper\")";
+          })
 
           ## Keybinds for window managment
           # Close window
-          "$mod SHIFT, Q, killactive"
+          (mkBind {
+            mods = "SHIFT";
+            key = "Q";
+            dsp = "hl.dsp.window.close()";
+          })
           # Toggle fullscreen
-          "$mod, F, fullscreen, 0"
+          (mkBind {
+            key = "F";
+            dsp = "hl.dsp.window.fullscreen({ mode = \"fullscreen\" })";
+          })
           # Toggle floating
-          "$mod SHIFT, SPACE, togglefloating"
+          (mkBind {
+            mods = "SHIFT";
+            key = "SPACE";
+            dsp = "hl.dsp.window.float({ action = \"toggle\" })";
+          })
           ## Splitting containers
           # Split opposite
-          "$mod, V, hy3:makegroup, opposite, ephemeral"
+          (mkBind {
+            key = "V";
+            dsp = "hl.plugin.hy3.make_group(\"opposite\", { ephemeral = true })";
+          })
           ## Changing container layout
           # Toggle tabs
-          "$mod, W, hy3:changegroup, toggletab"
+          (mkBind {
+            key = "W";
+            dsp = "hl.plugin.hy3.change_group(\"toggletab\")";
+          })
           # Switch between vertical/horizontal (if untabbed)
-          "$mod, E, hy3:changegroup, opposite"
+          (mkBind {
+            key = "E";
+            dsp = "hl.plugin.hy3.change_group(\"opposite\")";
+          })
 
           # Raise/lower focus
-          "$mod, a, hy3:changefocus, raise"
-          "$mod SHIFT, a, hy3:changefocus, lower"
+          (mkBind {
+            key = "a";
+            dsp = "hl.plugin.hy3.change_focus(\"raise\")";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "a";
+            dsp = "hl.plugin.hy3.change_focus(\"lower\")";
+          })
 
           # Move focus using mod + arrow keys
-          "$mod, left, hy3:movefocus, l"
-          "$mod, up, hy3:movefocus, u"
-          "$mod, down, hy3:movefocus, d"
-          "$mod, right, hy3:movefocus, r"
+          (mkBind {
+            key = "left";
+            dsp = "hl.plugin.hy3.move_focus(\"l\")";
+          })
+          (mkBind {
+            key = "up";
+            dsp = "hl.plugin.hy3.move_focus(\"u\")";
+          })
+          (mkBind {
+            key = "down";
+            dsp = "hl.plugin.hy3.move_focus(\"d\")";
+          })
+          (mkBind {
+            key = "right";
+            dsp = "hl.plugin.hy3.move_focus(\"r\")";
+          })
           # hjkl -> ynio on norman layout
           # jkl; -> nioh on Norman layout
-          "$mod, n, hy3:movefocus, l"
-          "$mod, i, hy3:movefocus, d"
-          "$mod, o, hy3:movefocus, u"
-          "$mod, h, hy3:movefocus, r"
+          (mkBind {
+            key = "n";
+            dsp = "hl.plugin.hy3.move_focus(\"l\")";
+          })
+          (mkBind {
+            key = "i";
+            dsp = "hl.plugin.hy3.move_focus(\"d\")";
+          })
+          (mkBind {
+            key = "o";
+            dsp = "hl.plugin.hy3.move_focus(\"u\")";
+          })
+          (mkBind {
+            key = "h";
+            dsp = "hl.plugin.hy3.move_focus(\"r\")";
+          })
 
           # Move windows using mod + arrow keys
           # Will move windows in/out of groups
-          "$mod SHIFT, left, movewindoworgroup, l"
-          "$mod SHIFT, up, movewindoworgroup, u"
-          "$mod SHIFT, down, movewindoworgroup, d"
-          "$mod SHIFT, right, movewindoworgroup, r"
-          "$mod SHIFT, n, movewindoworgroup, l"
-          "$mod SHIFT, i, movewindoworgroup, d"
-          "$mod SHIFT, o, movewindoworgroup, u"
-          "$mod SHIFT, h, movewindoworgroup, r"
+          (mkBind {
+            mods = "SHIFT";
+            key = "left";
+            dsp = "hl.dsp.window.move({ direction = \"l\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "up";
+            dsp = "hl.dsp.window.move({ direction = \"u\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "down";
+            dsp = "hl.dsp.window.move({ direction = \"d\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "right";
+            dsp = "hl.dsp.window.move({ direction = \"r\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "n";
+            dsp = "hl.dsp.window.move({ direction = \"l\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "i";
+            dsp = "hl.dsp.window.move({ direction = \"d\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "o";
+            dsp = "hl.dsp.window.move({ direction = \"u\", group_aware = true })";
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "h";
+            dsp = "hl.dsp.window.move({ direction = \"r\", group_aware = true })";
+          })
 
           # Move windows or full groups using mod + arrow keys
-          "$mod CTRL SHIFT, left, hy3:movewindow, l"
-          "$mod CTRL SHIFT, up, hy3:movewindow, u"
-          "$mod CTRL SHIFT, down, hy3:movewindow, d"
-          "$mod CTRL SHIFT, right, hy3:movewindow, r"
-          "$mod CTRL SHIFT, n, hy3:movewindow, l"
-          "$mod CTRL SHIFT, i, hy3:movewindow, d"
-          "$mod CTRL SHIFT, o, hy3:movewindow, u"
-          "$mod CTRL SHIFT, h, hy3:movewindow, r"
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "left";
+            dsp = "hl.plugin.hy3.move_window(\"l\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "up";
+            dsp = "hl.plugin.hy3.move_window(\"u\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "down";
+            dsp = "hl.plugin.hy3.move_window(\"d\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "right";
+            dsp = "hl.plugin.hy3.move_window(\"r\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "n";
+            dsp = "hl.plugin.hy3.move_window(\"l\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "i";
+            dsp = "hl.plugin.hy3.move_window(\"d\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "o";
+            dsp = "hl.plugin.hy3.move_window(\"u\")";
+          })
+          (mkBind {
+            mods = "CTRL SHIFT";
+            key = "h";
+            dsp = "hl.plugin.hy3.move_window(\"r\")";
+          })
 
           # Move workspaces between monitors
-          "$mod CTRL, left, movecurrentworkspacetomonitor, l"
-          "$mod CTRL, up, movecurrentworkspacetomonitor, u"
-          "$mod CTRL, down, movecurrentworkspacetomonitor, d"
-          "$mod CTRL, right, movecurrentworkspacetomonitor, r"
-          "$mod CTRL, n, movecurrentworkspacetomonitor, l"
-          "$mod CTRL, i, movecurrentworkspacetomonitor, d"
-          "$mod CTRL, o, movecurrentworkspacetomonitor, u"
-          "$mod CTRL, h, movecurrentworkspacetomonitor, r"
+          (mkBind {
+            mods = "CTRL";
+            key = "left";
+            dsp = "hl.dsp.workspace.move({ monitor = \"l\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "up";
+            dsp = "hl.dsp.workspace.move({ monitor = \"u\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "down";
+            dsp = "hl.dsp.workspace.move({ monitor = \"d\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "right";
+            dsp = "hl.dsp.workspace.move({ monitor = \"r\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "n";
+            dsp = "hl.dsp.workspace.move({ monitor = \"l\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "i";
+            dsp = "hl.dsp.workspace.move({ monitor = \"d\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "o";
+            dsp = "hl.dsp.workspace.move({ monitor = \"u\" })";
+          })
+          (mkBind {
+            mods = "CTRL";
+            key = "h";
+            dsp = "hl.dsp.workspace.move({ monitor = \"r\" })";
+          })
 
           # Special workspace (scratchpad)
           # TODO: What does this do?
-          "$mod, S, togglespecialworkspace, magic"
-          "$mod SHIFT, S, togglespecialworkspace, special:magic"
+          (mkBind {
+            key = "S";
+            dsp = "hl.dsp.workspace.toggle_special(\"magic\")";
+          })
+          # The Lua dispatcher adds the "special:" prefix itself
+          # (specialWorkspaceAddressFromName), so the bare name is correct;
+          # "special:magic" would resolve to special:special:magic.
+          (mkBind {
+            mods = "SHIFT";
+            key = "S";
+            dsp = "hl.dsp.workspace.toggle_special(\"magic\")";
+          })
+
+          # Media keys: bindel was repeat+locked, bindl was locked.
+          (mkBind {
+            bare = true;
+            key = "XF86AudioRaiseVolume";
+            dsp = "hl.dsp.exec_cmd(\"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+\")";
+            opts = {
+              locked = true;
+              repeating = true;
+            };
+          })
+          (mkBind {
+            bare = true;
+            key = "XF86AudioLowerVolume";
+            dsp = "hl.dsp.exec_cmd(\"wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-\")";
+            opts = {
+              locked = true;
+              repeating = true;
+            };
+          })
+          (mkBind {
+            bare = true;
+            key = "XF86AudioMute";
+            dsp = "hl.dsp.exec_cmd(\"wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle\")";
+            opts.locked = true;
+          })
+          (mkBind {
+            bare = true;
+            key = "XF86AudioMicMute";
+            dsp = "hl.dsp.exec_cmd(\"wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle\")";
+            opts.locked = true;
+          })
+
+          # Move/resize mouse with mod + LMB/RMB and dragging
+          (mkBind {
+            key = "mouse:272";
+            dsp = "hl.dsp.window.drag()";
+            opts.mouse = true;
+          })
+          (mkBind {
+            key = "mouse:273";
+            dsp = "hl.dsp.window.resize()";
+            opts.mouse = true;
+          })
+          (mkBind {
+            mods = "SHIFT";
+            key = "mouse:272";
+            dsp = "hl.dsp.window.resize()";
+            opts.mouse = true;
+          })
         ]
         ++ (
           # workspaces Shortcuts
@@ -412,54 +701,103 @@ in
                   builtins.toString (x + 1 - (c * 10));
               in
               [
-                "$mod, ${ws}, workspace, ${toString (x + 1)}"
-                "$mod SHIFT, ${ws}, movetoworkspace, ${toString (x + 1)}"
+                (mkBind {
+                  key = ws;
+                  dsp = "hl.dsp.focus({ workspace = ${toString (x + 1)} })";
+                })
+                (mkBind {
+                  mods = "SHIFT";
+                  key = ws;
+                  dsp = "hl.dsp.window.move({ workspace = ${toString (x + 1)} })";
+                })
               ]
             ) 10
           )
         )
-        ++ private.extraBinds;
-
-        # Media key binds
-        bindel = [
-          ", XF86AudioRaiseVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+"
-          ", XF86AudioLowerVolume, exec, wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"
-        ];
-        bindl = [
-          ", XF86AudioMute, exec, wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"
-          ", XF86AudioMicMute, exec, wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"
-        ];
-
-        # Move/resize mouse with mod + LMB/RMB and dragging
-        bindm = [
-          "$mod, mouse:272, movewindow"
-          "$mod, mouse:273, resizewindow"
-          "$mod SHIFT, mouse:272, resizewindow"
-        ];
+        ++ map mkBind private.extraBinds;
 
         # Window rules
-        windowrule = [
+        window_rule = [
           # Add slight transparency to non-fullscreen windows
-          "match:fullscreen 0, opacity 0.95"
+          {
+            match.fullscreen = false;
+            opacity = 0.95;
+          }
 
           # Inhibit idle when fullscreen
-          "match:fullscreen 1, idle_inhibit fullscreen"
+          {
+            match.fullscreen = true;
+            idle_inhibit = "fullscreen";
+          }
 
           # Floating, pinned, small in corner Picure-in-Picture window
-          "match:class firefox, match:title Picture-in-Picture, float true"
-          "match:class firefox, match:title Picture-in-Picture, pin true"
-          "match:class firefox, match:title Picture-in-Picture, size 240 135"
-          "match:class firefox, match:title Picture-in-Picture, move 990 550"
+          {
+            match = {
+              class = "firefox";
+              title = "Picture-in-Picture";
+            };
+            float = true;
+          }
+          {
+            match = {
+              class = "firefox";
+              title = "Picture-in-Picture";
+            };
+            pin = true;
+          }
+          {
+            match = {
+              class = "firefox";
+              title = "Picture-in-Picture";
+            };
+            size = "240 135";
+          }
+          {
+            match = {
+              class = "firefox";
+              title = "Picture-in-Picture";
+            };
+            move = "990 550";
+          }
           # Make slightly transparent when not fullscreen
-          "match:class firefox, match:title Picture-in-Picture, match:fullscreen 0, opacity 0.9"
+          {
+            match = {
+              class = "firefox";
+              title = "Picture-in-Picture";
+              fullscreen = false;
+            };
+            opacity = 0.9;
+          }
           # TODO: Allow fullscreen for P-i-P
 
           # Fix menus closing in a few applications
-          "match:class ^(steam)$, stay_focused true"
-          "match:class ^(zoom)$, stay_focused true"
+          {
+            match.class = "^(steam)$";
+            stay_focused = true;
+          }
+          {
+            match.class = "^(zoom)$";
+            stay_focused = true;
+          }
         ];
-
       };
+
+      # exec-once and exec have no hyprlang spelling left in Lua config.
+      # `hl.exec_cmd` runs immediately (that is `exec`); `hl.on` runs once at
+      # session start (that is `exec-once`).
+      extraConfig = ''
+        -- Systray items and notifications, once per session
+        hl.on("hyprland.start", function()
+          hl.exec_cmd(notif)
+          hl.exec_cmd("${pkgs.keepassxc}/bin/keepassc")
+          hl.exec_cmd("${pkgs.networkmanagerapplet}/bin/nm-applet --indicator")
+          hl.exec_cmd("${pkgs.systemd}/bin/systemctl --user start blueman-applet.service")
+          hl.exec_cmd("${pkgs.antimicrox}/bin/antimicrox --tray")
+        end)
+
+        -- Run on every config reload
+        hl.exec_cmd("${pkgs.hyprshade}/bin/hyprshade auto")
+      '';
     };
 
     # Cursors
