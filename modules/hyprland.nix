@@ -1205,7 +1205,10 @@ in
     # Swayidle
     services.hypridle =
       let
-        dpms_command = "${pkgs.hyprland}/bin/hyprctl dispatch dpms";
+        # hyprctl dispatch evaluates its argument as Lua under a lua config, so
+        # the old "dispatch dpms off" is a syntax error. hypridle runs these
+        # values through sh, so the single quotes reach hyprctl intact.
+        dpms = action: "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
       in
       {
         enable = true;
@@ -1215,7 +1218,7 @@ in
           general = {
             lock_cmd = "${pkgs.procps}/bin/pgrep -x hyprlock || ${pkgs.hyprlock}/bin/hyprlock"; # Avoid starting multiple hyprlock instances
             before_sleep_cmd = "loginctl lock-session"; # Lock before suspend
-            after_sleep_cmd = "${dpms_command} on"; # To avoid having to press a key twice to turn on the display
+            after_sleep_cmd = "${dpms "on"}"; # To avoid having to press a key twice to turn on the display
           };
 
           # Dim the screen 30s before the lock fires (warning)
@@ -1239,14 +1242,14 @@ in
 
             {
               timeout = 10; # Seconds after last interaction
-              on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock && ${dpms_command} off"; # Turn off screen if locked
-              on-resume = "${dpms_command} on"; # Screen on
+              on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock && ${dpms "off"}"; # Turn off screen if locked
+              on-resume = "${dpms "on"}"; # Screen on
             }
 
             {
               timeout = 310; # Seconds after lock
-              on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock && ${dpms_command} off"; # Turn off screen if locked
-              on-resume = "${dpms_command} on"; # Screen on
+              on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock && ${dpms "off"}"; # Turn off screen if locked
+              on-resume = "${dpms "on"}"; # Screen on
             }
 
             # {
