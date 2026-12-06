@@ -5,14 +5,6 @@
       enable = true;
     };
 
-    programs.thunderbird = {
-      enable = true;
-      profiles.default = {
-        isDefault = true;
-        withExternalGnupg = true;
-      };
-    };
-
     services.syncthing = {
       enable = true;
       tray.enable = true;

@@ -117,17 +117,14 @@ in
   config = {
     theme.palette = if isLight then paletteLatte else paletteFrappe;
 
-    # Opt-in per-app rather than catppuccin.enable=true: the global flag
-    # auto-enables every submodule, which conflicts with the user's existing
-    # qt.platformTheme.name="gtk" and the firefox extension config.
+    # Per-app opt-in. catppuccin/nix gates every port on
+    # `catppuccin.enable && <port>.enable`; `autoEnable` is the separate flag
+    # that enrols ports for you. Keeping autoEnable false makes the list below
+    # the complete set -- turning it on pulls in every port, including ones
+    # that conflict with qt.platformTheme.name="gtk" and the firefox extension
+    # config.
     catppuccin = {
-      # warning: catppuccin/nix will soon auto enroll ports using
-      # `catppuccin.autoEnable` and `catppuccin.enable` will act as a global
-      # toggle to disable all ports and catppuccin modifications.
-
-      # you can supress this warning by explicitly setting
-      # `catppuccin.autoEnable` to match your current value of
-      # `catppuccin.enable` and change `catppuccin.enable` to true
+      enable = true;
       autoEnable = false;
 
       flavor = config.theme.variant;
@@ -139,11 +136,13 @@ in
       zellij.enable = true;
       zathura.enable = true;
       mpv.enable = true;
-      thunderbird.enable = true;
-      # catppuccin.hyprland disabled: v26.05 themes via an inline-lua colors block
-      # (require('themes.catppuccin')) that only renders under configType = "lua";
-      # with our pinned "hyprlang" it emits an invalid `colors { _var { … } }`
-      # block. We don't reference its color vars, so dropping it loses nothing.
+      # thunderbird absent: the program is no longer enabled (services.nix),
+      # and its port applies through a Thunderbird profile rather than a plain
+      # config file, so it is the one that would need re-checking per flavour.
+      # catppuccin.hyprland stays disabled: window borders and the rest of this
+      # config read theme.palette directly (settings.general.col), so its
+      # colors block would be unused. It could be turned on now that configType
+      # is "lua", if a future theme wanted it.
     };
 
     gtk = {
