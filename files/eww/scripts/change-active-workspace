@@ -48,23 +48,21 @@ esac
 
 test "$target" = "$current" && exit 0
 
-# focusmonitor first. `dispatch workspace` puts a workspace that does not exist
-# yet on the *focused* monitor. That is normally this bar's monitor -- the cursor
+# Focus the monitor first. Focusing a workspace that does not exist yet puts it
+# on the *focused* monitor. That is normally this bar's monitor -- the cursor
 # has to be over the bar to scroll it, and cursor-driven monitor focus is on by
 # default (misc:mouse_move_focuses_monitor, not follow_mouse) -- but this config
 # pins neither option, so name the monitor rather than lean on an unset default.
 #
-# The echo moved after the dispatch so the log stops describing a jump that had
-# not happened yet. It is NOT a failure check, and barely even an error check:
-# hyprctl exits 0 for `Invalid dispatcher`, and --batch discards more than each
-# sub-command's status -- main() calls batchRequest(), which is void, so the
-# request's own status never reaches exitStatus. An unreachable compositor
-# prints `Couldn't connect ...` on stdout and still exits 0. So the else branch
-# is near-dead: only an unset HYPRLAND_INSTANCE_SIGNATURE (checked before any
-# dispatch), a failure to exec hyprctl, or hyprctl dying on a signal -- a
-# session teardown SIGTERMs this cgroup mid-scroll -- reaches it. Catching a real failure
-# would mean testing the reply text for `ok`.
-if out=$(hyprctl --batch "dispatch focusmonitor $monitor ; dispatch workspace $target" 2>&1)
+# Two calls rather than --batch: under a lua config hyprctl dispatch evaluates
+# its argument as Lua (hl.dispatch(hl.dsp.focus(...))), and --batch discards the
+# sub-commands' status (batchRequest() is void, so nothing reaches exitStatus).
+# hyprctl still exits 0 for errors it prints on stdout, so the else branch is
+# near-dead regardless: only an unset HYPRLAND_INSTANCE_SIGNATURE (checked
+# before any dispatch), a failure to exec hyprctl, or hyprctl dying on a signal
+# -- a session teardown SIGTERMs this cgroup mid-scroll -- reaches it.
+if out=$(hyprctl dispatch "hl.dsp.focus({ monitor = \"$monitor\" })" 2>&1 \
+	&& hyprctl dispatch "hl.dsp.focus({ workspace = $target })" 2>&1)
 then
 	echo "jumped from workspace $current to workspace $target"
 else
