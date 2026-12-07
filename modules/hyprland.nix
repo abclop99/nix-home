@@ -1071,10 +1071,11 @@ in
       # https://wiki.hyprland.org/Hypr-Ecosystem/hyprlock/
       settings = {
         general = {
-          # 0 = manual Super+L and suspend-resume require password
-          # immediately. The idle listener overrides this with
-          # --grace 5 (see hypridle config below).
-          grace = 0;
+          # hyprlock 0.9.x removed `general:grace`; the only way to set one is
+          # the --grace CLI flag. The idle listener passes --grace 5 (see
+          # hypridle below); manual Super+L and suspend run hyprlock without
+          # the flag, and its CLI default is 0, so they ask for the password
+          # immediately.
           ignore_empty_input = true;
         };
 
@@ -1099,6 +1100,10 @@ in
             blur_passes = 3;
             blur_size = 3;
             noise = 0.0117;
+
+            # `color` is only a fallback: with a path or screenshot hyprlock
+            # draws the image and never composites the color over it. A tint
+            # would need a second, path-less background block.
           }
         ];
 
@@ -1124,9 +1129,9 @@ in
             monitor = "";
             text = "$TIME";
             text_align = "center";
-            color = "#eceff4";
+            color = "rgb(eceff4)";
             shadow_passes = 3;
-            shadow_color = "rgb(46, 52, 64, 1.0)";
+            shadow_color = "rgba(46, 52, 64, 1.0)";
             font_size = 30;
 
             position = "0, 140";
@@ -1152,7 +1157,7 @@ in
             text_align = "center"; # center/right or any value for default left. multi-line text alignment inside label container
             color = "rgba(191, 97, 106, 1.0)";
             shadow_passes = 3;
-            shadow_color = "rgb(46, 52, 64, 1.0)";
+            shadow_color = "rgba(46, 52, 64, 1.0)";
             font_size = 20;
             font_family = "Noto Sans";
 
@@ -1182,7 +1187,6 @@ in
             check_color = "rgb(204, 136, 34)";
             fail_color = "rgb(204, 34, 34)"; # if authentication failed, changes outer_color and fail message color
             fail_text = "<i>$FAIL <b>($ATTEMPTS)</b></i>"; # can be set to empty
-            fail_transition = 300; # transition time in ms between normal outer_color and fail_color
             capslock_color = -1;
             numlock_color = -1;
             bothlock_color = -1; # when both locks are active. -1 means don't change outer color (same for above)
@@ -1236,7 +1240,8 @@ in
               # Launch hyprlock directly (not via loginctl) so we can pass --grace,
               # giving 5s after the lock appears where any input dismisses it
               # without a password. Manual lock + suspend still go through
-              # loginctl/lock_cmd and pick up grace=0 from the hyprlock config.
+              # loginctl/lock_cmd, which runs hyprlock with no flag -- the CLI
+              # default is grace 0 -- so they require the password immediately.
               on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock || ${pkgs.hyprlock}/bin/hyprlock --grace 5";
             }
 
