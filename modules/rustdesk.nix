@@ -2,7 +2,7 @@
 
 let
   # Server coordinates live in a skip-worktree'd private file (placeholder in
-  # git, real values on disk). See private/rustdesk.nix and CLAUDE.md.
+  # git, real values on disk). See private/rustdesk.nix and AGENTS.md.
   priv = import ../private/rustdesk.nix;
 
   # RustDesk stores server + auth options in RustDesk2.toml. api-server is

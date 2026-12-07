@@ -2,7 +2,7 @@
 let
   # Identity and signing key. These belong to whoever runs the config, not to
   # whoever wrote it, so they are skip-worktree'd: null placeholder in git,
-  # real values on disk. See private/git.nix and CLAUDE.md "Private files".
+  # real values on disk. See private/git.nix and AGENTS.md "Private files".
   private = import ../private/git.nix;
 in
 {

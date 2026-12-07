@@ -156,7 +156,7 @@ wrong:
 > moving onto ANSI-indexed colour, and delta onto its own defaults plus a
 > per-variant syntax theme — so of the programs named above, only helix, atuin
 > and zellij still carry a truecolor theme, and only helix is exercised by a
-> fixture. See the ANSI notes in `CLAUDE.md` and `modules/theme.nix` for the
+> fixture. See the ANSI notes in `AGENTS.md` and `modules/theme.nix` for the
 > reasoning and the measurements behind it. The design below is left as written;
 > it is a record of the instrument, not of the configuration it measures.
 

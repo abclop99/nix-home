@@ -7,7 +7,7 @@
 let
   # Host-specific extra Hyprland binds live in a skip-worktree'd private file
   # (empty-list placeholder in git, real binds on disk). See private/hyprland.nix
-  # and CLAUDE.md. Empty on machines with no host-specific binds → no-op.
+  # and AGENTS.md. Empty on machines with no host-specific binds → no-op.
   private = import ../private/hyprland.nix;
 
   # theme.palette carries the leading '#' that CSS wants; Hyprland's rgb()
@@ -175,7 +175,7 @@ in
           # dropped wlroots at 0.42, and this closure holds no wlroots
           # derivation at all, so nothing could ever have read it. Software
           # cursors are in force regardless, via `cursor:no_hardware_cursors`
-          # at its default of Auto — CLAUDE.md carries the mechanism, and what
+          # at its default of Auto — AGENTS.md carries the mechanism, and what
           # forcing it to 0 would and would not settle.
           {
             _args = [
@@ -244,7 +244,7 @@ in
           # The mode is spelled out rather than left as `preferred` for
           # explicitness, not because the two differ here: a scale of 1.5
           # only means something against a known 3840x2160, and on this
-          # connector both forms pick the same mode. (CLAUDE.md covers how
+          # connector both forms pick the same mode. (AGENTS.md covers how
           # to check which mode an EDID prefers, and what actually makes
           # the obvious way work.)
           #

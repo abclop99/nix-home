@@ -29,6 +29,6 @@ Create a new Home Manager module under `modules/` and register it in `home.nix`.
 
 ## Notes
 
-- The `config = { ... };` wrapper is the repo convention (see CLAUDE.md). Don't omit it.
+- The `config = { ... };` wrapper is the repo convention (see AGENTS.md). Don't omit it.
 - For modules that ship static files (yuck, conf, scss), reference them via `xdg.configFile."subdir/file".source = ../files/<path>;`.
 - Don't add features beyond the scaffold — leave the body empty for the user to fill in.

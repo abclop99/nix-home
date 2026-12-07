@@ -61,7 +61,7 @@ let
     keepassxc
     mesa-demos
     prismlauncher
-    modrinth-app # Minecraft launcher; bundles jdk8/17/21/25 — see CLAUDE.md quirk
+    modrinth-app # Minecraft launcher; bundles jdk8/17/21/25 — see AGENTS.md quirk
     calibre
     mpc
     qmk

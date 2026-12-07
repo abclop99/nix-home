@@ -25,7 +25,7 @@
       ];
       # Raise the GitHub API rate limit (60→5000/hr) so `nix flake update` doesn't
       # 403 re-fetching the github: inputs. Token lives in a machine-local, non-repo,
-      # non-store file (see CLAUDE.md "GitHub API token"), created out of band.
+      # non-store file (see AGENTS.md "GitHub API token"), created out of band.
       #   - RELATIVE path on purpose: nix resolves includes against the dir of the
       #     config file it reads (~/.config/nix/), NOT the store symlink target. So
       #     this points at ~/.config/nix/github-access-tokens.conf with no absolute/
