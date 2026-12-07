@@ -102,6 +102,7 @@ The file is a plain 0600 nix.conf fragment beside the HM-managed `~/.config/nix/
 
 ## Conventions
 
+- **Ask before doing anything disruptive.** Not every check is read-only: starting hyprlock locks the session and takes over input (including a `timeout 2 hyprlock` config audit), restarting a user unit such as `eww-daemon` or `hypridle` reloads live state, and `hm-switch` rewrites the generation. These interrupt whatever is on screen, so don't run them unprompted — ask first. If a hyprlock test run is killed, clear Hyprland's "lockscreen app died" overlay with `hyprctl eval 'hl.clear_crashed_lockscreen()'`.
 - Commit messages use **gitmoji** format (emoji prefix, e.g. `✨`, `🔧`, `👽️`) with a scope in parentheses (e.g. `hypr`, `firefox`, `home`, `eww`, `helix`). Scope = module/area name.
 - Commits should be atomic (one logical change each). Non-obvious changes should have a reason in the commit body.
 - The configuration targets NixOS 26.11 with Home Manager state version 23.11.
