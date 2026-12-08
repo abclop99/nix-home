@@ -120,7 +120,6 @@ in
     home.packages = with pkgs; [
       networkmanagerapplet # Systray for NetworkManager
       grimblast # Screenshot tool for hyprland
-      swaynotificationcenter # Notification center
 
       # Tools reached for at runtime by bare name. NOT the full inventory of
       # what eww's scripts need: get-sound-info also uses rg, which works
@@ -165,7 +164,6 @@ in
         terminal = { _var = "${pkgs.kitty}/bin/kitty"; };
         menu = { _var = "${pkgs.bemenu}/bin/bemenu-run"; };
         lock = { _var = "${pkgs.systemd}/bin/loginctl lock-session"; };
-        notif = { _var = "${pkgs.swaynotificationcenter}/bin/swaync"; };
 
         # Environment. Each entry is hl.env(name, value).
         env = [
@@ -782,15 +780,9 @@ in
         ];
       };
 
-      # exec-once and exec have no hyprlang spelling left in Lua config.
-      # `hl.exec_cmd` runs immediately (that is `exec`); `hl.on` runs once at
-      # session start (that is `exec-once`).
+      # `hl.exec_cmd` runs immediately (the old `exec`). The `hl.on` startup
+      # hook is unused now: the tray applets and swaync are user units.
       extraConfig = ''
-        -- Systray items and notifications, once per session
-        hl.on("hyprland.start", function()
-          hl.exec_cmd(notif)
-        end)
-
         -- Run on every config reload
         hl.exec_cmd("${pkgs.hyprshade}/bin/hyprshade auto")
       '';
@@ -968,6 +960,11 @@ in
         RestartSec = 5;
       };
     };
+
+    # The notification daemon is a unit too; the module supplies the package,
+    # the D-Bus type and Restart=on-failure. It has no tray item, so it does
+    # not need the eww coupling.
+    services.swaync.enable = true;
 
     # eww's daemon, supervised. It used to start as a side effect of the first
     # `eww open` in sync-bars, which left nothing watching it: this unit's Main
