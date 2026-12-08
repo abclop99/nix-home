@@ -789,7 +789,6 @@ in
         -- Systray items and notifications, once per session
         hl.on("hyprland.start", function()
           hl.exec_cmd(notif)
-          hl.exec_cmd("${pkgs.systemd}/bin/systemctl --user start blueman-applet.service")
         end)
 
         -- Run on every config reload
@@ -946,6 +945,28 @@ in
         Slice = "session.slice";
       };
       Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    # Blueman's applet, using the HM module so the package and unit come from
+    # one place. systemdTargets feeds PartOf/After/WantedBy together, which is
+    # why eww-daemon is in the list: the applet must not outlive the tray host.
+    # The module has no restart policy, and its After list cannot name
+    # eww-bars separately, so both are added here. The ExecStartPre matches the
+    # wrapper's command line; the process itself is `python`.
+    services.blueman-applet = {
+      enable = true;
+      systemdTargets = [ "graphical-session.target" "eww-daemon.service" ];
+    };
+    systemd.user.services.blueman-applet = {
+      Unit = {
+        After = [ "eww-bars.service" ];
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStartPre = "-${pkgs.procps}/bin/pkill -f blueman-applet-wrapped";
+        Restart = "on-failure";
+        RestartSec = 5;
+      };
     };
 
     # eww's daemon, supervised. It used to start as a side effect of the first
