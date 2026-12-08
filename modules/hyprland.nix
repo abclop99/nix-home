@@ -798,6 +798,12 @@ in
         -- Run on every config reload
         hl.exec_cmd("${pkgs.hyprshade}/bin/hyprshade auto")
       '';
+
+      # Extra Lua files under ~/.config/hypr; attribute names are Lua module
+      # names, and each gets a require(...) added to the generated
+      # hyprland.lua. Empty for now — use this instead of xdg.configFile plus
+      # a hand-written require in extraConfig when helper code grows.
+      extraLuaFiles = { };
     };
 
     # Cursors
