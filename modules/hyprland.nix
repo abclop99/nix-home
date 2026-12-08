@@ -789,10 +789,7 @@ in
         -- Systray items and notifications, once per session
         hl.on("hyprland.start", function()
           hl.exec_cmd(notif)
-          hl.exec_cmd("${pkgs.keepassxc}/bin/keepassc")
-          hl.exec_cmd("${pkgs.networkmanagerapplet}/bin/nm-applet --indicator")
           hl.exec_cmd("${pkgs.systemd}/bin/systemctl --user start blueman-applet.service")
-          hl.exec_cmd("${pkgs.antimicrox}/bin/antimicrox --tray")
         end)
 
         -- Run on every config reload
@@ -877,6 +874,76 @@ in
         Slice = "session.slice";
         TimeoutStopSec = "5sec";
         Restart = "on-failure";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    # Tray applets used to be exec-once entries, which put them in the session
+    # scope where systemd could neither see nor restart them. They are units
+    # now. eww owns org.kde.StatusNotifierWatcher, so each applet is PartOf
+    # eww-daemon and ordered after eww-bars: a daemon restart must take the
+    # applets with it, otherwise they keep running with no tray to register
+    # against. Restart=on-failure, not always: quitting from the tray exits 0
+    # and is a deliberate "not now". ExecStartPre claims the process from a
+    # pre-unit copy on the first switch; on a normal start there is nothing to
+    # kill, hence the leading `-`.
+    #
+    # StartLimitIntervalSec=0 matches the eww-daemon reasoning: a crash loop
+    # should not latch the unit for the rest of the session. RestartSec=5 is
+    # long enough that the default burst cannot be reached anyway.
+    systemd.user.services.nm-applet = {
+      Unit = {
+        Description = "NetworkManager applet";
+        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
+        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStartPre = "-${pkgs.procps}/bin/pkill -f ^nm-applet";
+        ExecStart = "${pkgs.networkmanagerapplet}/bin/nm-applet --indicator";
+        Restart = "on-failure";
+        RestartSec = 5;
+        Slice = "session.slice";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    # This also fixes a fresh-login bug: the old exec line pointed at
+    # ${pkgs.keepassxc}/bin/keepassc, which the package does not ship, so
+    # nothing started KeePassXC after a login.
+    systemd.user.services.keepassxc = {
+      Unit = {
+        Description = "KeePassXC";
+        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
+        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStartPre = "-${pkgs.procps}/bin/pkill -f /bin/keepassxc";
+        ExecStart = "${pkgs.keepassxc}/bin/keepassxc";
+        Restart = "on-failure";
+        RestartSec = 5;
+        Slice = "session.slice";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    systemd.user.services.antimicrox = {
+      Unit = {
+        Description = "AntiMicroX";
+        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
+        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        ConditionEnvironment = "WAYLAND_DISPLAY";
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStartPre = "-${pkgs.procps}/bin/pkill -f /bin/antimicrox";
+        ExecStart = "${pkgs.antimicrox}/bin/antimicrox --tray";
+        Restart = "on-failure";
+        RestartSec = 5;
+        Slice = "session.slice";
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };
