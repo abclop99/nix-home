@@ -361,6 +361,13 @@ in
             vrr = 1;
           };
 
+          binds = {
+            # Switching to a numbered workspace also hides whatever
+            # special workspace is showing, so the overlay does not
+            # outlive the switch.
+            hide_special_on_workspace_change = true;
+          };
+
           # Input config
           input = {
             # Keyboard layout
