@@ -137,6 +137,7 @@ in
       # brightnessctl # Brightness control
       newBrightnessctl # New brightnessctl from GitHub
       bemenu # Menu program (launcher)
+      hyprscratch # Yakuake-like terminal pad; config in hypr/hyprscratch.conf
     ];
 
     programs = {
@@ -390,6 +391,12 @@ in
           (mkBind {
             key = "RETURN";
             dsp = "hl.dsp.exec_cmd(terminal)";
+          })
+          # Yakuake-like terminal pad. The pad itself is defined in
+          # hypr/hyprscratch.conf and the daemon is the hyprscratch unit.
+          (mkBind {
+            key = "T";
+            dsp = "hl.dsp.exec_cmd(\"${pkgs.hyprscratch}/bin/hyprscratch toggle term\")";
           })
           (mkBind {
             bare = true;
@@ -826,6 +833,20 @@ in
       start_time = 21:00:00
       end_time = 07:00:00
       		'';
+    # hyprscratch reads this at daemon start. The pad is defined here
+    # rather than inline on the bind so the daemon knows every pad up
+    # front; inline pads are only learned on first use, which would matter
+    # if cycling or more pads are added later.
+    xdg.configFile."hypr/hyprscratch.conf".text = ''
+      daemon_options = clean
+
+      term {
+        title = term
+        command = ${pkgs.kitty}/bin/kitty --title term
+        rules = size monitor_w*0.6 monitor_h*0.6
+      }
+    '';
+
     # Systemd service unit
     systemd.user.services.hyprshade = {
       Unit = {
@@ -865,6 +886,29 @@ in
         Slice = "session.slice";
         TimeoutStopSec = "5sec";
         Restart = "on-failure";
+      };
+      Install.WantedBy = [ "graphical-session.target" ];
+    };
+
+    # Yakuake-like terminal pad daemon. `init` runs in the foreground and
+    # kills a stale daemon by its socket, so the unit needs no ExecStartPre.
+    # Restart=on-failure: a deliberate `hyprscratch kill` exits 0 and stays
+    # quit; a crash comes back. The config source is a restart trigger so
+    # editing the pad definition restarts the daemon with the new one.
+    systemd.user.services.hyprscratch = {
+      Unit = {
+        Description = "hyprscratch scratchpad daemon";
+        PartOf = [ "graphical-session.target" ];
+        After = [ "graphical-session.target" ];
+        ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
+        StartLimitIntervalSec = 0;
+      };
+      Service = {
+        ExecStart = "${pkgs.hyprscratch}/bin/hyprscratch init";
+        Restart = "on-failure";
+        RestartSec = 5;
+        Slice = "session.slice";
+        X-Restart-Triggers = [ "${config.xdg.configFile."hypr/hyprscratch.conf".source}" ];
       };
       Install.WantedBy = [ "graphical-session.target" ];
     };
