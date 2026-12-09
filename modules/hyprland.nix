@@ -627,19 +627,52 @@ in
             dsp = "hl.dsp.workspace.move({ monitor = \"r\" })";
           })
 
-          # Special workspace (scratchpad)
-          # TODO: What does this do?
+          # Special workspace (scratchpad). toggle_special takes the bare
+          # name -- the Lua dispatcher adds the "special:" prefix itself
+          # (specialWorkspaceAddressFromName); "special:magic" there would
+          # resolve to special:special:magic. window.move takes a workspace
+          # selector, so it needs the full "special:magic".
           (mkBind {
             key = "S";
             dsp = "hl.dsp.workspace.toggle_special(\"magic\")";
           })
-          # The Lua dispatcher adds the "special:" prefix itself
-          # (specialWorkspaceAddressFromName), so the bare name is correct;
-          # "special:magic" would resolve to special:special:magic.
+          # Move the focused window in or out of the pad. A static
+          # window.move can only send it in; moving out needs the active
+          # normal workspace. The pad is hidden only when the move empties
+          # it, so a pad with other windows stays visible.
           (mkBind {
             mods = "SHIFT";
             key = "S";
-            dsp = "hl.dsp.workspace.toggle_special(\"magic\")";
+            dsp = ''
+              function()
+                local win = hl.get_active_window()
+                if not win or not win.workspace then
+                  return
+                end
+
+                if win.workspace.name == "special:magic" then
+                  local target = hl.get_active_workspace()
+                  if not target or not target.addressable_name then
+                    return
+                  end
+
+                  hl.dispatch(hl.dsp.window.move({
+                    workspace = target.addressable_name,
+                    follow = false,
+                  }))
+
+                  local magic = hl.get_workspace("special:magic")
+                  if magic and magic.active and magic.windows == 0 then
+                    hl.dispatch(hl.dsp.workspace.toggle_special("magic"))
+                  end
+                else
+                  hl.dispatch(hl.dsp.window.move({
+                    workspace = "special:magic",
+                    follow = false,
+                  }))
+                end
+              end
+            '';
           })
 
           # Media keys: bindel was repeat+locked, bindl was locked.
