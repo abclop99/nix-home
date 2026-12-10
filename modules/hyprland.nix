@@ -437,10 +437,19 @@ in
             key = "Q";
             dsp = "hl.dsp.window.close()";
           })
-          # Toggle fullscreen
+          # Toggle fullscreen. True fullscreen (state 2): fills the whole
+          # output and covers the bar, where the maximise state (1) stops at the
+          # bar's reserved strut. This bind only ever uses fullscreen; it does
+          # not touch maximise.
+          #
+          # `action` is spelled out because leaving it off reads wrong. It
+          # defaults to "toggle", so `{ mode = "fullscreen" }` alone means
+          # "toggle the fullscreen flag", not "become fullscreen" -- the same
+          # default that made the pre-migration hyprlang `fullscreen, 0` a
+          # toggle too. "set" and "unset" are the state-setting forms.
           (mkBind {
             key = "F";
-            dsp = "hl.dsp.window.fullscreen({ mode = \"fullscreen\" })";
+            dsp = ''hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" })'';
           })
           # Toggle floating
           (mkBind {
