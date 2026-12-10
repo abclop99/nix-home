@@ -24,7 +24,16 @@
 				:halign "start"
 				:class "section left"
 
-		(workspaces :screen screen)
+		; The badge is a sibling of `workspaces` inside this wrapper, not a
+		; second child of the island. The island's own box is `:space-evenly
+		; true`, which is a homogeneous GTK box: another child there would
+		; redistribute the ten numbers' spacing instead of being appended.
+		; The wrapper says `false` because `box` defaults to true.
+		(box  :space-evenly false
+			(workspaces :screen screen)
+			(sep)
+			(special_workspace :screen screen)
+		)
 	)
 )
 

@@ -50,7 +50,7 @@ $animation_duration: 0.2s;
 
 window {
 	background: transparent;
-	font-family: sans-serif, "Symbols Nerd Font";
+	font-family: "Symbols Nerd Font", sans-serif;
 }
 
 .section {
@@ -93,6 +93,50 @@ window {
 	opacity: 0;
 }
 
+/* Special workspace badge, in the left island beside the numbers.
+
+   Own classes rather than `.circular-progress`: that one is scoped under
+   `.system-info` and belongs to the battery rings, and sharing it would mean a
+   battery tweak silently resizing the badge. The label below does adopt the
+   same font size and margin, but states them here so the two can diverge on
+   purpose rather than by accident. Nothing here introduces a new token: an
+   undefined variable fails the WHOLE stylesheet (see the popup block below),
+   and silently, since the yuck parse check never reports it.
+
+   The groove is `$surface0`, the same colour `scale trough` uses, so an idle
+   badge reads as the same kind of thing as every other groove in the bar.
+   `color` paints the lit arc AND is inherited by the glyph inside it, so the
+   ring and the icon can never disagree. `$text` matches
+   `.workspace-entry.current`, so badge and numbers read as one island; an
+   accent would go here instead. */
+.special-workspace {
+	background-color: $surface0;
+	color: $text;
+	margin-left: $sep;
+}
+
+/* circular-progress clips its child to a circle centred on the WIDGET, but
+   draws the child wherever its own allocation puts it -- at (0,0) by default,
+   which leaves the glyph in the top-left corner and half outside the clip.
+   The battery rings only look centred because of their own `margin: 5px`.
+   This margin does the same job for a smaller widget; it is alignment, not
+   spacing, so it must not be dropped to "tighten things up". */
+/* The widget's size is pinned in the yuck (:width/:height 22), because
+   circular-progress sizes itself from the child and a contour-less child does
+   not count. That makes this rule responsible for the opposite thing: keeping
+   the GLYPH inside the ring rather than letting it set the ring.
+
+   The inner circle is 22 - 2*thickness = 17px, so the glyph is held well
+   under that. At the battery rings' 80% it measured ~24px and overflowed the
+   ring; 45% fits with room to clear the rim.
+
+   The margin is alignment, not spacing. circular-progress centres its clip on
+   the WIDGET but draws the child at its own allocation origin, so without it
+   the glyph sits in the top-left corner with half of it outside the circle. */
+.special-workspace label {
+	font-size: 45%;
+	margin: 4px;
+}
 /* Right */
 .separator {
 	color: $comment_fg_color;

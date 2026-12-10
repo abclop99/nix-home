@@ -1,0 +1,49 @@
+#!/usr/bin/env bash
+
+# Monitor name -> the special workspace currently showing on it, with the
+# `special:` prefix stripped. A monitor with nothing showing is ABSENT from the
+# map rather than mapped to "", so "nothing" needs no sentinel: eww has no null,
+# and an empty string is already this config's way of saying nothing
+# everywhere else (window_titles?.[screen] ?: ""). A real pad can never look
+# like an absent key.
+#
+# Showing, not existing. `hyprctl workspaces -j` reports a special workspace
+# that has windows whether or not it is visible, which would light the badge
+# while you are on a numbered workspace -- the confusion it exists to fix.
+# `specialWorkspace` is empty unless one is actually shown. activeWorkspace.id
+# does not change on a toggle at all, so it can never detect this.
+#
+# The name arrives as "special:magic", not "magic".
+spaces (){
+  # Bail rather than emit if hyprctl cannot be reached. It reports a dead socket
+  # on stdout, so jaq fails and the map comes back empty -- and an empty string
+  # through `fromjson` is an empty stream in jaq, so // would supply a default
+  # and we would publish a well-formed lie: every monitor marked as showing
+  # nothing, at exit 0 with nothing logged. Emitting nothing instead leaves
+  # deflisten holding the last good value, as the other emitters do.
+  hyprctl monitors -j | jaq -c '
+    map(select(.specialWorkspace.name != "") | {key: .name, value: (.specialWorkspace.name | sub("^special:"; ""))})
+    | from_entries' || return
+}
+
+spaces
+# activespecial is the only event that can change which special workspace a
+# monitor shows, and it fires on every toggle, including the one that hides a
+# special when a numbered workspace is switched to (hide_special_on_workspace_change).
+#
+# Matched on the v1 form only. Hyprland posts v1 and v2 as separate lines:
+# `activespecial>>special:magic,eDP-1` and `activespecialv2>>special:magic,special:magic,eDP-1`.
+# v2 repeats the name (old, new) before the monitor, so a pattern covering both
+# would have to tolerate two field layouts, and each toggle would wake this
+# twice.
+#
+# Re-queried rather than tracked: `socat | while read` runs the loop in a
+# subshell, so state accumulated in here would be lost, and asking hyprctl
+# cannot drift. Toggles are rare, so the extra process costs nothing.
+# `>>` inside a pattern needs quoting: bare, the shell reads it as a
+# redirection and the script dies with a syntax error on that line.
+socat -u UNIX-CONNECT:$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/.socket2.sock - | while read -r line; do
+  case $line in
+    'activespecial>>'*) spaces ;;
+  esac
+done

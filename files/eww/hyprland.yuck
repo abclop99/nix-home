@@ -18,6 +18,51 @@
 	)
 )
 
+; Special workspace indicator. Maps monitor name -> the special workspace
+; showing on that monitor, bare name ("magic"), and omits any monitor with
+; nothing showing. It reports rather than decides: the glyph for a name this
+; file does not know is a fallback, so a second special pad shows up as `?`
+; instead of leaving the badge blank.
+;
+; A ring rather than a glyph alone, because the two facts are separate: the
+; arc says whether a special is showing, the glyph says which. circular-progress
+; holds exactly ONE child, so the glyph lives inside the ring and swaps text
+; rather than the ring and a sibling icon being toggled independently. Its
+; background ring is drawn all the way round regardless of :value, so value 0
+; is an empty groove and value 100 covers it -- "off" is the absence of the arc,
+; not a second colour to keep in tune. The widget is cairo-drawn, so no CSS
+; transition applies to :value; the change is instant.
+;
+; The glyph says which pad; the ring says whether one is showing. Idle uses
+; U+EC03, a blank icon: it occupies a normal glyph's advance width with no ink,
+; so the label's box is the same in every state and only what is drawn changes.
+;
+; Not clickable. The numbered workspaces are, and a control that looks like a
+; sibling of them but does nothing on click would be worse than one that
+; plainly does not react.
+(deflisten special_workspaces :initial "{}" "bash ./scripts/get-special-workspace")
+(defwidget special_workspace [screen]
+	(circular-progress :class "special-workspace ${(special_workspaces?.[screen] ?: "") == "" ? "off" : "on"}"
+		:value {(special_workspaces?.[screen] ?: "") == "" ? 0 : 100}
+		:thickness 2.5
+		:clockwise true
+		; Pinned, and this is load-bearing. circular-progress sizes itself from
+		; its child, but a child with no contours does not count: the blank
+		; glyph collapses to the thickness-based minimum while the wand drives
+		; the widget to roughly twice that, so without a size the ring visibly
+		; changes size between states. Measured in a probe: idle ~21px,
+		; active ~36px. These are logical pixels and match the battery rings.
+		:width 22
+		:height 22
+
+		(label :text "${
+			(special_workspaces?.[screen] ?: "") == "" ? "" :
+			(special_workspaces?.[screen] ?: "") == "magic" ? "" :
+			""
+		}")
+	)
+)
+
 ; Active widow title module. Maps monitor name -> the title of the window
 ; focused on that monitor, "" when its workspace is empty.
 (deflisten window_titles :initial "{}" "bash ./scripts/get-window-title")
