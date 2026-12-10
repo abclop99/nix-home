@@ -49,7 +49,9 @@ let
   };
 
   # nixpkgs passes --name Catppuccin-GTK to upstream install.sh, so the theme
-  # directories are Catppuccin-GTK-Light and Catppuccin-GTK-Dark-Frappe.
+  # directories are Catppuccin-GTK-Light and Catppuccin-GTK-Frappe-Dark.
+  # An invalid gtkName results in referencing nonexistent files and broken
+  # themes or silent failures on some applications.
   gtkPkg =
     if isLight then
       pkgs.magnetic-catppuccin-gtk.override { shade = "light"; }
@@ -58,7 +60,7 @@ let
         shade = "dark";
         tweaks = [ "frappe" ];
       };
-  gtkName = if isLight then "Catppuccin-GTK-Light" else "Catppuccin-GTK-Dark-Frappe";
+  gtkName = if isLight then "Catppuccin-GTK-Light" else "Catppuccin-GTK-Frappe-Dark";
 
   # Theme schedule. Coordinates win when set, and darkman runs its own solar
   # calculation. Otherwise darkman is handed no location at all -- which turns
