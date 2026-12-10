@@ -899,8 +899,11 @@ in
       daemon_options = clean
 
       term {
-        title = term
-        command = ${pkgs.kitty}/bin/kitty --title term
+        # `class` and `title` set the same identity, matching initialTitle or
+        # initialClass; `title` drops `class`. The suffix avoids matching a
+        # stray window.
+        class = hyprscratch-term-b20476
+        command = ${pkgs.kitty}/bin/kitty --title "Scratchpad Terminal" --class hyprscratch-term-b20476
         rules = size monitor_w*0.6 monitor_h*0.6
       }
 
