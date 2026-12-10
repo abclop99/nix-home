@@ -29,6 +29,16 @@
         # non-fullscreen windows keep the translucent look regardless.
         background_opacity = "1.0";
 
+        # Off, so every launch is a plain window. Since kitty 0.49.0 this option
+        # also remembers the maximized/unmaximized state, and that state is
+        # saved outside the config -- so a single session that ended maximized
+        # made every later launch come back maximized, whatever the config
+        # said. Hyprland reports that as fullscreen state 1, which hides the
+        # other windows on the workspace and inhibits idle. Leaving it on also
+        # maximized the hyprscratch `term` pad (same kitty, plus hyprscratch's
+        # `float;`), which is what made the pad spawn gap-less but under the bar.
+        remember_window_size = "no";
+
         disable_ligatures = "cursor";
 
         # Kitty's default (0.4) blends ANSI dim text 60% into the bg,
