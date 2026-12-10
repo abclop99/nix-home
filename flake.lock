@@ -63,6 +63,27 @@
         "type": "github"
       }
     },
+    "hyprscratch": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796805503,
+        "narHash": "sha256-UEZMTLHwnaaxMUvC8BTflOLqawrjO47IAVYXvBQ625A=",
+        "owner": "abclop99",
+        "repo": "hyprscratch",
+        "rev": "4ddddcdd5037f7c2734b0ea14d69adca28b03430",
+        "type": "github"
+      },
+      "original": {
+        "owner": "abclop99",
+        "ref": "hm-2026-12-09",
+        "repo": "hyprscratch",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1796288735,
@@ -120,6 +141,7 @@
       "inputs": {
         "catppuccin": "catppuccin",
         "home-manager": "home-manager",
+        "hyprscratch": "hyprscratch",
         "nixpkgs": "nixpkgs",
         "nixpkgs-unstable": "nixpkgs-unstable",
         "nur": "nur"
