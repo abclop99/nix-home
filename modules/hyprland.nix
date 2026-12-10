@@ -1,5 +1,6 @@
 {
   config,
+  inputs,
   lib,
   pkgs,
   ...
@@ -16,6 +17,11 @@ let
   hex = lib.removePrefix "#";
   inherit (config.theme) palette;
   isLight = config.theme.variant == "latte";
+
+  # hyprscratch tracks its own branch (see the flake input). One binding for
+  # the daemon unit and both toggle binds, so they can never disagree about
+  # which build talks to the socket.
+  hyprscratch = inputs.hyprscratch.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
   # ---- Lua renderer helpers -------------------------------------------------
   # configType is "lua": every `settings` attribute becomes an hl.<name>(...)
@@ -403,7 +409,7 @@ in
           # hypr/hyprscratch.conf and the daemon is the hyprscratch unit.
           (mkBind {
             key = "T";
-            dsp = "hl.dsp.exec_cmd(\"${pkgs.hyprscratch}/bin/hyprscratch toggle term\")";
+            dsp = "hl.dsp.exec_cmd(\"${hyprscratch}/bin/hyprscratch toggle term\")";
           })
           (mkBind {
             bare = true;
@@ -634,14 +640,17 @@ in
             dsp = "hl.dsp.workspace.move({ monitor = \"r\" })";
           })
 
-          # Special workspace (scratchpad). toggle_special takes the bare
-          # name -- the Lua dispatcher adds the "special:" prefix itself
-          # (specialWorkspaceAddressFromName); "special:magic" there would
-          # resolve to special:special:magic. window.move takes a workspace
-          # selector, so it needs the full "special:magic".
+          # Special workspace (scratchpad), managed by hyprscratch: the pad
+          # is defined in hypr/hyprscratch.conf and `toggle magic` works on
+          # special:magic. hyprscratch's dispatcher adds the "special:"
+          # prefix itself. The move bind below still needs the full
+          # "special:magic" because window.move takes a workspace selector.
+          # A window in the pad is flipped; an empty pad captures a window
+          # matching `title` from the active workspace, and with no command
+          # to spawn, an otherwise empty pad just shows or hides.
           (mkBind {
             key = "S";
-            dsp = "hl.dsp.workspace.toggle_special(\"magic\")";
+            dsp = "hl.dsp.exec_cmd(\"${hyprscratch}/bin/hyprscratch toggle magic\")";
           })
           # Move the focused window in or out of the pad. A static
           # window.move can only send it in; moving out needs the active
@@ -885,6 +894,18 @@ in
         command = ${pkgs.kitty}/bin/kitty --title term
         rules = size monitor_w*0.6 monitor_h*0.6
       }
+
+      # The magic special workspace, managed as a handle only: no command,
+      # so hyprscratch never spawns into it. The pad is found by this
+      # workspace name, so SUPER+S toggles whatever is in special:magic.
+      # `title` is still the matcher for what to capture from the active
+      # workspace when the pad is empty; with no command and nothing
+      # matching, SUPER+S just shows or hides the empty workspace.
+      # Windows moved in with SUPER+SHIFT+S ride along.
+      magic {
+        title = magic
+        options = special
+      }
     '';
 
     # Systemd service unit
@@ -935,6 +956,11 @@ in
     # Restart=on-failure: a deliberate `hyprscratch kill` exits 0 and stays
     # quit; a crash comes back. The config source is a restart trigger so
     # editing the pad definition restarts the daemon with the new one.
+    #
+    # ExecStart can move when the flake input advances (the store path
+    # names the package's hash). That is a unit-text change, so sd-switch
+    # restarts the daemon on its own rather than waiting for the config
+    # trigger.
     systemd.user.services.hyprscratch = {
       Unit = {
         Description = "hyprscratch scratchpad daemon";
@@ -944,7 +970,7 @@ in
         StartLimitIntervalSec = 0;
       };
       Service = {
-        ExecStart = "${pkgs.hyprscratch}/bin/hyprscratch init";
+        ExecStart = "${hyprscratch}/bin/hyprscratch init";
         Restart = "on-failure";
         RestartSec = 5;
         Slice = "session.slice";
