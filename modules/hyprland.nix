@@ -973,6 +973,12 @@ in
     # names the package's hash). That is a unit-text change, so sd-switch
     # restarts the daemon on its own rather than waiting for the config
     # trigger.
+    #
+    # The socket is always /tmp/hyprscratch/hyprscratch.sock -- a fixed path,
+    # not derived from the config like eww's, so a second `hyprscratch init`
+    # run to try a config binds the same name and the unit's daemon, finding
+    # itself displaced, exits. Testing a config means letting this daemon
+    # restart with it, not running a rival.
     systemd.user.services.hyprscratch = {
       Unit = {
         Description = "hyprscratch scratchpad daemon";
