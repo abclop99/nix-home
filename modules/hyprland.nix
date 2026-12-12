@@ -131,8 +131,7 @@ in
       # what eww's scripts need: get-sound-info also uses rg, which works
       # only because ripgrep sits in cliTools (modules/packages.nix). Nor is
       # everything here a script dependency -- brightnessctl is called from
-      # controls.yuck's :onchange, and bemenu is Hyprland's $menu, which the
-      # bind names by store path. Interpreters are not here either:
+      # controls.yuck's :onchange. Interpreters are not here either:
       # ewwScripts bakes those into each script's shebang, so nothing
       # resolves python3 from PATH -- even though modules/packages.nix does
       # put it there, for an unrelated reason.
@@ -142,15 +141,8 @@ in
       pulseaudio # pactl subscribe
       # brightnessctl # Brightness control
       newBrightnessctl # New brightnessctl from GitHub
-      bemenu # Menu program (launcher)
       hyprscratch # Yakuake-like terminal pad; config in hypr/hyprscratch.conf
     ];
-
-    programs = {
-      bemenu = {
-        enable = true;
-      };
-    };
 
     # Hyprland itself
     wayland.windowManager.hyprland = {
@@ -167,9 +159,11 @@ in
       settings = {
         # Program paths are Lua locals in the generated file (configType is
         # "lua", which has no `$var` indirection). The bar is not here: it runs
-        # as the eww-daemon and eww-bars user units below.
+        # as the eww-daemon and eww-bars user units below. $menu is walker,
+        # resolved through modules/launcher.nix's service package so the bind
+        # and the resident service are the same build.
         terminal = { _var = "${pkgs.kitty}/bin/kitty"; };
-        menu = { _var = "${pkgs.bemenu}/bin/bemenu-run"; };
+        menu = { _var = "${config.services.walker.package}/bin/walker"; };
         lock = { _var = "${pkgs.systemd}/bin/loginctl lock-session"; };
 
         # Environment. Each entry is hl.env(name, value).
