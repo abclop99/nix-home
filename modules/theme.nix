@@ -62,6 +62,23 @@ let
       };
   gtkName = if isLight then "Catppuccin-GTK-Light" else "Catppuccin-GTK-Frappe-Dark";
 
+  # The GTK theme's own index.theme names a recommended icon theme
+  # (`IconTheme=Tela-circle`), but that line is metadata nothing in this config
+  # ever read -- gtk-theme-name was set and icon theme was not, so every icon
+  # lookup fell through to hicolor, which by spec holds only application icons.
+  # That is why Elephant's provider icons (utilities-terminal for the runner,
+  # accessories-calculator for calc) rendered as the missing-image placeholder:
+  # those names live in Adwaita and nowhere on this machine's XDG_DATA_DIRS.
+  #
+  # Papirus was chosen over the recommended Tela-circle because it carries all
+  # of the names Elephant asks for as FULL-COLOUR icons at the sizes a launcher
+  # uses. Tela has them too, but accessories-calculator and applications-internet
+  # exist there only as -symbolic variants, which GTK4 recolours to the current
+  # foreground colour -- so two rows would be tinted glyphs and two full-colour,
+  # inside one list. Both variants ship in this one package, and both cover the
+  # same names at 16x16/apps.
+  iconName = if isLight then "Papirus-Light" else "Papirus-Dark";
+
   # Theme schedule. Coordinates win when set, and darkman runs its own solar
   # calculation. Otherwise darkman is handed no location at all -- which turns
   # its automatic transitions off, per darkman(1) -- and the fixed times drive
@@ -156,6 +173,13 @@ in
       # 26.05 changed gtk4.theme default to null; keep GTK4 mirroring the GTK theme.
       gtk4.theme = config.gtk.theme;
       gtk3.extraConfig.gtk-application-prefer-dark-theme = !isLight;
+
+      # Written as gtk-icon-theme-name in both gtk-3.0 and gtk-4.0 settings.ini,
+      # so Walker (GTK4), file dialogs and any other GTK app share one lookup.
+      iconTheme = {
+        name = iconName;
+        package = pkgs.papirus-icon-theme;
+      };
     };
 
     dconf.settings."org/gnome/desktop/interface" = {
