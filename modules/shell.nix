@@ -27,6 +27,14 @@
       };
     };
 
+    # Hand-written completions for tools that ship none. These serve both the
+    # terminal and the launcher, since the launcher asks this same fish for its
+    # answers -- which is most of the reason fish was chosen as the completion
+    # source. grimblast has a fixed, documented grammar and ships no completion
+    # file, so without this both get a directory listing instead.
+    xdg.configFile."fish/completions/grimblast.fish".source =
+      ../files/fish/completions/grimblast.fish;
+
     programs.bash = {
       enable = true;
       enableVteIntegration = true;
