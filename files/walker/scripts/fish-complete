@@ -1,0 +1,181 @@
+#!/usr/bin/env python3
+"""Fish completions for Walker, in the shape a Lua menu can serve.
+
+Given a command line, print one line per completion:
+
+    <text>\\t<description>
+
+`text` is what the user would insert; the description may be empty. The caller
+(`files/elephant/menus/commands.lua`) turns these into launcher rows.
+
+Why this exists rather than calling fish directly from Lua: the menu's
+`GetEntries` runs once per keystroke, synchronously. Keeping the fish
+invocation in a separate process means the menu stays a thin shim, and the
+helper can be run and tested on its own.
+
+Deliberately NOT done here:
+
+- No persistent fish session. It is the known way to make typing faster, and the
+  only reason to add one is that typing feels slow.
+- No coalescing across invocations. See main().
+"""
+
+import os
+import subprocess
+import sys
+import time
+
+# Anything longer is not a launcher query; it is a paste of something else.
+MAX_LINE = 4096
+
+
+def complete(line):
+    """Run fish's completion for one whole line.
+
+    `fish` is resolved through PATH: the wrapper in modules/launcher.nix pins it
+    with `runtimeInputs`, and running this file by hand uses the caller's fish.
+
+    --no-config is NOT passed on purpose: it empties fish_complete_path, which
+    drops every completion from share/fish/vendor_completions.d and leaves only
+    what is embedded in the binary. The tell is `wpaperctl ` returning directory
+    entries instead of subcommands.
+    """
+    try:
+        out = subprocess.run(
+            ["fish", "-c", 'complete -C "$argv[1]"', line],
+            capture_output=True,
+            text=True,
+            timeout=2,
+            check=False,
+        ).stdout
+    except (subprocess.TimeoutExpired, OSError):
+        return []
+
+    rows = []
+    for raw in out.splitlines():
+        # fish separates the completion from its description with a tab. The
+        # description can be long and is only a hint, so it is truncated rather
+        # than allowed to dominate the row.
+        text, _, desc = raw.partition("\t")
+        if not text:
+            continue
+        rows.append((text, desc[:200]))
+    return rows
+
+
+# Commands whose job is naming a path, or which open a file the user names.
+# Everything else that starts returning filenames is fish guessing, not a
+# completion. Keep this in step with what is actually installed -- see
+# `is_file_fallback` for why it cannot be inferred.
+PATH_COMMANDS = {
+    # navigation and listing
+    "cd", "pushd", "popd", "ls", "ll", "la", "dir", "du", "df", "tree", "find",
+    "eza", "rg", "fzf", "zoxide",
+    # file manipulation
+    "cp", "mv", "rm", "mkdir", "rmdir", "touch", "ln", "chmod", "chown",
+    "stat", "file", "realpath", "readlink", "trash", "trash-put",
+    # reading and editing
+    "cat", "bat", "less", "more", "head", "tail", "nvim", "vim", "hx", "micro",
+    "zellij",
+    # archives
+    "tar", "unzip", "zip", "7z", "gunzip", "gzip", "atomicparsley",
+    # viewers and players -- these exist to be handed a file
+    "mpv", "zathura", "feh", "imv", "calibre", "ebook-viewer",
+    "xdg-open", "kitten", "icat",
+    # media conversion
+    "magick", "convert", "vorbiscomment", "ffmpeg",
+    # shells and wrappers that take a script
+    "source", "fish", "bash", "sh", "python3", "lua", "node",
+}
+
+
+def command_of(line):
+    """First word of the line, without any leading assignments or `sudo`."""
+    for word in line.split():
+        if "=" in word and not word.startswith("-"):
+            continue  # VAR=value prefix
+        if word in ("sudo", "doas", "env", "command", "exec", "nohup", "time"):
+            continue
+        return word
+    return ""
+
+
+def is_file_fallback(line, rows):
+    """True when a non-path command's "completions" are just directory entries.
+
+    fish falls back to filename completion for any command it has nothing
+    better for -- an uninstalled binary, a typo, or an abbreviation that only
+    exists in an interactive shell. In a launcher those are noise: the user gets
+    a list of files presented as if they were completions for the command.
+
+    There is no provenance signal to test for. `complete -C "ls "` and
+    `complete -C "notacommand "` produce byte-identical output -- same paths,
+    no description -- because fish synthesises both from the filesystem. So the
+    question "is this the default completion or a rule that accepts files?"
+    cannot be answered from the output, and is answered here from the command
+    instead: a command known to take paths keeps its listing; anything else
+    whose every row happens to exist on disk is treated as the fallback.
+
+    The allowlist therefore has to be maintained by hand. A command missing
+    from it loses legitimate file completion; a command in it that does not
+    take paths shows noise. Erring toward the first is deliberate -- showing
+    fewer rows is recoverable, showing a directory listing dressed up as
+    completions is what has repeatedly looked like success here.
+    """
+    if command_of(line) in PATH_COMMANDS:
+        return False
+
+    # A real completion may name a file, but not every single row doing so.
+    return bool(rows) and all(os.path.exists(r[0]) for r in rows)
+
+
+def main():
+    line = sys.argv[1] if len(sys.argv) > 1 else ""
+
+    # Tracing for diagnosing why rows reach Elephant but not the launcher.
+    # Enabled by pointing ELEPHANT_COMPLETE_LOG at a file; off otherwise so the
+    # launcher pays nothing in normal use. Records the exact argument received,
+    # the row count, and the wall time -- enough to tell "the menu never ran"
+    # from "it ran and returned nothing" from "it returned rows".
+    log_path = os.environ.get("ELEPHANT_COMPLETE_LOG")
+    log = None
+    if log_path:
+        try:
+            log = open(log_path, "a", buffering=1)
+        except OSError:
+            log = None
+
+    def note(rows, started):
+        if log:
+            log.write(
+                f"{time.time():.3f} argv={line!r} rows={rows} "
+                f"ms={int((time.time() - started) * 1000)}\n"
+            )
+
+    started = time.time()
+
+    # An empty line is not a query. `complete -C ""` returns every completion
+    # fish knows -- thousands of lines -- so it is short-circuited here.
+    if not line.strip() or len(line) > MAX_LINE:
+        return
+
+    # No coalescing. An earlier version used a lock plus a single "pending"
+    # slot to collapse a typing burst into one or two fish spawns, and it broke
+    # the launcher: Elephant calls GetEntries synchronously and needs an answer
+    # every time, so a caller that arrived while another was running wrote its
+    # query to the slot and printed nothing. The user saw a blank list at
+    # random, for whichever keystroke lost the race -- which looked exactly like
+    # "completions don't work for this command" and sent a long hunt in the
+    # wrong direction. Correctness beats the saved spawns: a query is one fish
+    # process, and they are independent.
+    rows = complete(line)
+    if is_file_fallback(line, rows):
+        note(-1, started)  # -1 = suppressed by the file-fallback guard
+        return
+    note(len(rows), started)
+    for text, desc in rows:
+        sys.stdout.write(f"{text}\t{desc}\n")
+
+
+if __name__ == "__main__":
+    main()
