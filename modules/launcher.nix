@@ -205,4 +205,18 @@ in
     (toString commandMenu)
     (toString config.xdg.configFile."elephant/config.toml".source)
   ];
+
+  # PartOf the session target so the unit stops with the session; WantedBy only
+  # starts it.
+  systemd.user.services.walker.Unit.PartOf = [ "graphical-session.target" ];
+
+  # The HM module gives Walker Requires=elephant.service (through
+  # enableElephantIntegration, which defaults to services.elephant.enable).
+  # Requires propagates an explicit stop *or restart* of Elephant to Walker, and
+  # sd-switch restarts Elephant for its config -- which left the launcher stopped
+  # after a switch. Wants keeps the start side and the After= ordering without
+  # the stop side: Walker survives an Elephant restart, and shows an empty list
+  # until Elephant is back.
+  systemd.user.services.walker.Unit.Requires = lib.mkForce [ ];
+  systemd.user.services.walker.Unit.Wants = [ "elephant.service" ];
 }
