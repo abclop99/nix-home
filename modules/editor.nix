@@ -43,8 +43,13 @@
       };
       languages = {
         language-server = {
+          bash-language-server = {
+            command = "${pkgs.bash-language-server}/bin/bash-language-server";
+          };
+          fish-lsp.command = "${pkgs.fish-lsp}/bin/fish-lsp";
+          markdown-oxide.command = "${pkgs.markdown-oxide}/bin/markdown-oxide";
           pyright = {
-            command = "pyright-langserver";
+            command = "${pkgs.pyright}/bin/pyright-langserver";
             args = [ "--stdio" ];
           };
           nil.command = "${pkgs.nil}/bin/nil";
@@ -64,6 +69,29 @@
             text-width = 80;
             rulers = [ 80 ];
             soft-wrap.wrap-at-text-width = true;
+          }
+          {
+            name = "markdown";
+            formatter = {
+              command = "${pkgs.prettier}/bin/prettier";
+              args = [
+                "--parser"
+                "markdown"
+                "--prose-wrap"
+                "always"
+                "--stdin-filename"
+                "%{buffer_name}"
+              ];
+            };
+          }
+          {
+            name = "nix";
+            formatter = {
+              command = "${pkgs.nixfmt}/bin/nixfmt";
+              args = [
+                "-"
+              ];
+            };
           }
           {
             name = "python";
