@@ -1,25 +1,28 @@
 # Agents context
 
-This file provides guidance to coding agents (Claude Code, OpenCode, etc.) when working with code in this repository.
+This file provides guidance to coding agents (Claude Code, OpenCode, etc.) when
+working with code in this repository.
 
 > [!warning] Documentation is WIP
 >
-> The repo's documentation has not been updated to meet the
-> new guidelines.
+> The repo's documentation has not been updated to meet the new guidelines.
 >
 > The old version of `AGENTS.md` is at `AGENTS.old.md`
 
 ## Overview
 
-This is a **Home Manager** (Nix) configuration repository for a NixOS system. It manages user-level packages, dotfiles, and services declaratively as a flake. The system-level NixOS config at `/persist/etc/nixos` is a separate flake and does not import `home.nix`.
+This is a **Home Manager** (Nix) configuration repository for a NixOS system. It
+manages user-level packages, dotfiles, and services declaratively as a flake.
+The system-level NixOS config at `/persist/etc/nixos` is a separate flake and
+does not import `home.nix`.
 
 ## Documentation Guidelines
 
 _This document is intended to be portable to different codebases and repos._
 
 Use this document for code reviews, human onboarding, and setting
-repository-wide standards. It covers active docs and code comments.
-Intentional archives (records kept for history) are out of scope, not banned.
+repository-wide standards. It covers active docs and code comments. Intentional
+archives (records kept for history) are out of scope, not banned.
 
 ### 1. Core Principles
 
@@ -37,10 +40,13 @@ principles are defaults; a good enough reason can override them.
   - **Close to the change:** Place documentation next to what it describes—such
     as beside an invariant or inside a documentation comment—so editors see it
     immediately. Use separate docs only when local placement is impossible.
-- **Write for the future audience:** Document what future readers will need to maintain or modify the system.
-  - **Include:** Intent, constraints, trade-offs, non-obvious behavior, and edge cases.
-  - **Leave out:** What the interface, tool, or listing already states, and details
-    relevant only to the immediate change (put those in the commit message).
+- **Write for the future audience:** Document what future readers will need to
+  maintain or modify the system.
+  - **Include:** Intent, constraints, trade-offs, non-obvious behavior, and edge
+    cases.
+  - **Leave out:** What the interface, tool, or listing already states, and
+    details relevant only to the immediate change (put those in the commit
+    message).
   - **Open with what it covers:** Let readers immediately determine if the
     document is relevant.
 - **Timeless:**
@@ -50,17 +56,16 @@ principles are defaults; a good enough reason can override them.
     things change -- "currently," "the only," "the largest," counts ("three
     modules"), line numbers, and measurements without their conditions.
 - **Make it readable:**
-  - **Wording:** Aim for clarity, not brevity: use plain words, and don't
-    delete words the audience needs. Fragments are fine when nothing is
-    missing.
+  - **Wording:** Aim for clarity, not brevity: use plain words, and don't delete
+    words the audience needs. Fragments are fine when nothing is missing.
   - **Structure:** Tables and bullets for enumerable facts.
   - **One point per item:** Lead with the claim; one claim per paragraph or
     bullet.
   - **Terms:** One established word or phrase per concept, and keep using it.
     - If none exists, use a plain English phrase.
-    - Coin a term only when nothing else fits. Define it where it is used, or
-      in one authoritative place and link to that definition from other uses.
-      _Keep coined terms to a minimum._
+    - Coin a term only when nothing else fits. Define it where it is used, or in
+      one authoritative place and link to that definition from other uses. _Keep
+      coined terms to a minimum._
 
 ### 2. Where Information Belongs
 
@@ -71,8 +76,8 @@ principles are defaults; a good enough reason can override them.
 - **Code and types -- Self-documenting mechanics**
   - **Put here:** Clear variable and function names, strict type signatures,
     assertions, and schema definitions.
-  - **Not here:** Comments that only restate what the names or types already say,
-    unless required by language convention.
+  - **Not here:** Comments that only restate what the names or types already
+    say, unless required by language convention.
 
 - **Comments -- Context at the file, line, or interface level**
   - **Inline comment:** Local design decisions, workarounds, quirks, regex
@@ -80,41 +85,55 @@ principles are defaults; a good enough reason can override them.
   - **Documentation comment:** What users need to know without reading the code.
     Follow the language convention or use regular comments; omit irrelevant
     implementation details.
-  - **Not here:** Line-by-line narration, commented-out code, history, or
-    TODOs without an issue link.
+  - **Not here:** Line-by-line narration, commented-out code, history, or TODOs
+    without an issue link.
 
 - **Entry points -- Where to start**
-  - **`README.md`:** Human entry point. Summarizes the project, repository structure,
-    setup/test commands, environment requirements, and links to deeper documentation.
-  - **`AGENTS.md`:** Agent entry point. Lists commands, repo invariants, tool/environment
-    constraints, and pointers to authoritative docs.
+  - **`README.md`:** Human entry point. Summarizes the project, repository
+    structure, setup/test commands, environment requirements, and links to
+    deeper documentation.
+  - **`AGENTS.md`:** Agent entry point. Lists commands, repo invariants,
+    tool/environment constraints, and pointers to authoritative docs.
   - **Shared facts:** Designate one source as authoritative and link to it. Keep
     duplicated surfaces minimal.
-  - **Not here:** Prose tutorials, file listings, architectural essays, history, or
-    full directory trees. For `AGENTS.md`, avoid duplicating rules from shared agent files.
+  - **Not here:** Prose tutorials, file listings, architectural essays, history,
+    or full directory trees. For `AGENTS.md`, avoid duplicating rules from
+    shared agent files.
 
 - **Separate docs -- Details that do not fit in a comment or an entry point**
-  - **Put here:** Architecture, runbooks, onboarding, and design rationale.
-    Link them from supporting code or entry points.
+  - **Put here:** Architecture, runbooks, onboarding, and design rationale. Link
+    them from supporting code or entry points.
   - **Not here:** Session logs, scratch notes, or file-by-file code trees.
 
 ### 3. The Anti-Pattern Blacklist (Auto-Reject in Review)
 
 Reviewers and agents must reject diffs that introduce:
 
-1. **Directory and module listings:** Do not commit file trees or manual module inventories; use file system commands or IDE search instead.
-2. **Volatile anchors:** Do not reference line numbers, WIP commit hashes, or temporary branch names. Use symbol names or stable file paths.
-3. **Ephemeral dumps:** Do not commit debug logs, one-off terminal outputs, scratchpad notes, or agent thought traces.
-4. **Changelog narratives:** Do not record past states or recent additions in active docs. State only how the system currently behaves.
-5. **Command output paraphrasing:** Do not summarize CLI or test suite output; state the command required to inspect it.
-6. **Buried points:** Do not write paragraphs or bullets that fail to state their main claim in the opening lead-in or that contain multiple claims.
+1. **Directory and module listings:** Do not commit file trees or manual module
+   inventories; use file system commands or IDE search instead.
+2. **Volatile anchors:** Do not reference line numbers, WIP commit hashes, or
+   temporary branch names. Use symbol names or stable file paths.
+3. **Ephemeral dumps:** Do not commit debug logs, one-off terminal outputs,
+   scratchpad notes, or agent thought traces.
+4. **Changelog narratives:** Do not record past states or recent additions in
+   active docs. State only how the system currently behaves.
+5. **Command output paraphrasing:** Do not summarize CLI or test suite output;
+   state the command required to inspect it.
+6. **Buried points:** Do not write paragraphs or bullets that fail to state
+   their main claim in the opening lead-in or that contain multiple claims.
 
 ### 4. Maintenance Without Relying on Heroic Diligence
 
 Structure documentation to resist rot automatically:
 
-- **Co-locate docs with code:** Keep module-level invariants at the top of the source file so they remain visible during edits.
-- **Executable documentation:** Prefer doctests, CI examples, and self-documenting task runners (`Makefile`, `package.json`) over static prose instructions.
-- **Link by symbol:** Reference code via classes, functions, or config keys so global search and rename tools update links automatically.
-- **Atomic PR rule:** Update canonical documentation in the same commit as behavior, flag, or environment changes.
-- **Prune aggressively:** Delete outdated or unverifiable documentation rather than leaving misleading files.
+- **Co-locate docs with code:** Keep module-level invariants at the top of the
+  source file so they remain visible during edits.
+- **Executable documentation:** Prefer doctests, CI examples, and
+  self-documenting task runners (`Makefile`, `package.json`) over static prose
+  instructions.
+- **Link by symbol:** Reference code via classes, functions, or config keys so
+  global search and rename tools update links automatically.
+- **Atomic PR rule:** Update canonical documentation in the same commit as
+  behavior, flag, or environment changes.
+- **Prune aggressively:** Delete outdated or unverifiable documentation rather
+  than leaving misleading files.
