@@ -11,10 +11,50 @@ working with code in this repository.
 
 ## Overview
 
-This is a **Home Manager** (Nix) configuration repository for a NixOS system. It
-manages user-level packages, dotfiles, and services declaratively as a flake.
-The system-level NixOS config at `/persist/etc/nixos` is a separate flake and
-does not import `home.nix`.
+This is a [**Home Manager**](https://github.com/nix-community/home-manager)
+configuration repository for a NixOS system. It manages user-level packages,
+dotfiles, and services declaratively as a flake.
+
+- `home.nix`: Imports the Home Manager modules in `modules/`, one per concern.
+- `files/`: Static configuration files used by those modules.
+- `docs/`: Longer, more detailed docs that do not directly fit elsewhere.
+- `private/` holds machine-local configuration tracked as placeholders whose
+  real values live only in the working tree.
+
+## Build & Apply Commands
+
+- Build-related commands:
+  - `nix flake update` to update pinned flake inputs.
+  - `hm-build` builds the home-manager config into `./result`
+    - A Fish abbreviation for the user.
+    - Use `home-manager build --flake .#abclop99` from inside the repo.
+    - Per-variant outputs are under `./result/specialisation/{specialization}/`.
+  - `hm-switch` builds and switches the current home system.
+    - A Fish abbreviation for the user.
+    - Use
+      `home-manager switch --flake .#abclop99 --specialisation (darkman get)`
+      from inside the repo.
+    - Selects a specialization with `darkman get`.
+      - Replace `(darkman get)` with the specialization (e.g. `light`, `dark`)
+
+## Conventions
+
+- Ask before running anything disruptive to the live session. This includes
+  `hm-switch`, starting `hyprlock` (even for a `timeout` config audit),
+  restarting certain user units such as `eww-daemon` or `hypridle`, and
+  `darkman toggle`.
+- Committing
+  - Use atomic commits when possible: each commit is responsible for one thing
+    and one thing only.
+  - Commit messages use gitmoji format: an emoji prefix plus a scope in
+    parentheses, where the scope is the module or area name. Gitmojis are found
+    at `gitmoji list`.
+- Formatting:
+  - Markdown: Use `prettier` with `--prose-wrap always`.
+  - Nix: Use `nixfmt`.
+  - See the `editor.nix` module and `hx --health [language]` for other languages
+- Prefer Fish-compatible commands for the user unless the user is in a
+  `nix shell` (which uses `bash` by default).
 
 ## Documentation Guidelines
 
