@@ -109,18 +109,18 @@ principles are defaults; a good enough reason can override them.
 
 Reviewers and agents must reject diffs that introduce:
 
-1. **Directory and module listings:** Do not commit file trees or manual module
-   inventories; use file system commands or IDE search instead.
-2. **Volatile anchors:** Do not reference line numbers, WIP commit hashes, or
-   temporary branch names. Use symbol names or stable file paths.
-3. **Ephemeral dumps:** Do not commit debug logs, one-off terminal outputs,
-   scratchpad notes, or agent thought traces.
-4. **Changelog narratives:** Do not record past states or recent additions in
-   active docs. State only how the system currently behaves.
-5. **Command output paraphrasing:** Do not summarize CLI or test suite output;
-   state the command required to inspect it.
-6. **Buried points:** Do not write paragraphs or bullets that fail to state
-   their main claim in the opening lead-in or that contain multiple claims.
+- **Directory and module listings:** Do not commit file trees or manual module
+  inventories; use file system commands or IDE search instead.
+- **Volatile anchors:** Do not reference line numbers, WIP commit hashes, or
+  temporary branch names. Use symbol names or stable file paths.
+- **Ephemeral dumps:** Do not commit debug logs, one-off terminal outputs,
+  scratchpad notes, or agent thought traces.
+- **Changelog narratives:** Do not record past states or recent additions in
+  active docs. State only how the system currently behaves.
+- **Command output paraphrasing:** Do not summarize CLI or test suite output;
+  state the command required to inspect it.
+- **Buried points:** Do not write paragraphs or bullets that fail to state
+  their main claim in the opening lead-in or that contain multiple claims.
 
 ### 4. Maintenance Without Relying on Heroic Diligence
 
