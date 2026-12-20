@@ -9,7 +9,7 @@
           line-number = "relative";
           cursorline = true;
           cursorcolumn = true;
-          rulers = [80];
+          rulers = [ 80 ];
           text-width = 80;
           bufferline = "multiple";
           cursor-shape = {
@@ -23,11 +23,22 @@
           };
           soft-wrap.enable = true;
           lsp.display-messages = true;
-          statusline.left = ["mode" "spinner" "version-control" "file-name"];
+          statusline.left = [
+            "mode"
+            "spinner"
+            "version-control"
+            "file-name"
+          ];
         };
         keys = {
-          normal.X = ["extend_line_up" "extend_to_line_bounds"];
-          select.X = ["extend_line_up" "extend_to_line_bounds"];
+          normal.X = [
+            "extend_line_up"
+            "extend_to_line_bounds"
+          ];
+          select.X = [
+            "extend_line_up"
+            "extend_to_line_bounds"
+          ];
         };
       };
       languages = {
@@ -44,9 +55,12 @@
           {
             name = "default";
             scope = "source.default";
-            roots = [];
+            roots = [ ];
             file-types = [ "*" ];
-            indent = { tab-width = 8; unit = "\t"; };
+            indent = {
+              tab-width = 8;
+              unit = "\t";
+            };
             text-width = 80;
             rulers = [ 80 ];
             soft-wrap.wrap-at-text-width = true;
@@ -65,7 +79,11 @@
           {
             name = "verilog";
             auto-format = true;
-            language-servers = [ "svlangserver" "svlint" "svls" ];
+            language-servers = [
+              "svlangserver"
+              "svlint"
+              "svls"
+            ];
           }
         ];
       };
