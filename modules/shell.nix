@@ -1,4 +1,9 @@
-{ ... }:
+{ config, ... }:
+let
+  # Assumes this repo is always available at `~/.config/home-manager`.
+  # Changing automatically due to flake repo location is more complicated.
+  hmFlake = "${config.home.homeDirectory}/.config/home-manager#abclop99";
+in
 {
   config = {
     programs.fish = {
@@ -22,8 +27,9 @@
 
         youtube-download = "yt-dlp -x -f 'bestaudio[ext=m4a]' --add-metadata --embed-thumbnail --sponsorblock-remove music_offtopic";
 
-        hm-switch = "home-manager switch --flake /home/abclop99/.config/home-manager#abclop99 --specialisation (darkman get)";
-        hm-build = "home-manager build --flake /home/abclop99/.config/home-manager#abclop99";
+        hm-switch = "home-manager switch --flake ${hmFlake} --specialisation (darkman get)";
+        hm-build = "home-manager build --flake ${hmFlake}";
+
       };
     };
 
