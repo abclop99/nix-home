@@ -32,8 +32,7 @@
     # answers -- which is most of the reason fish was chosen as the completion
     # source. grimblast has a fixed, documented grammar and ships no completion
     # file, so without this both get a directory listing instead.
-    xdg.configFile."fish/completions/grimblast.fish".source =
-      ../files/fish/completions/grimblast.fish;
+    xdg.configFile."fish/completions/grimblast.fish".source = ../files/fish/completions/grimblast.fish;
 
     programs.bash = {
       enable = true;
