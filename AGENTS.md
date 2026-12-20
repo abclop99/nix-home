@@ -63,8 +63,9 @@ principles are defaults; a good enough reason can override them.
     - Tables and bullets for enumerable facts. Use nested bullets for multiple
       closely related points among less related points.
     - Use a reasonable line width such as 80 characters.
-  - **One point per item:** Lead with the claim; one claim per paragraph or
-    bullet.
+  - **One main point per item:** Lead with the claim; one claim per paragraph or
+    bullet. Anything unrelated to the main point goes in a different block.
+    Supporting claims are okay.
   - **Terms:** One established word or phrase per concept, and keep using it.
     - If none exists, use a plain English phrase.
     - Coin a term only when nothing else fits. Define it where it is used, or in
