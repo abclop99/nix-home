@@ -59,8 +59,10 @@ principles are defaults; a good enough reason can override them.
 - **Make it readable:** Formatting allowed content
   - **Wording:** Aim for clarity, not brevity: use plain words, and don't delete
     words the audience needs. Fragments are fine when nothing is missing.
-  - **Structure:** Tables and bullets for enumerable facts. Use nested bullets
-    for multiple closely related points among less related points.
+  - **Structure:**
+    - Tables and bullets for enumerable facts. Use nested bullets for multiple
+      closely related points among less related points.
+    - Use a reasonable line width such as 80 characters.
   - **One point per item:** Lead with the claim; one claim per paragraph or
     bullet.
   - **Terms:** One established word or phrase per concept, and keep using it.
