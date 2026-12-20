@@ -46,7 +46,8 @@ principles are defaults; a good enough reason can override them.
     cases.
   - **Leave out:** What the interface, tool, or listing already states, and
     details relevant only to the immediate change (put those in the commit
-    message).
+    message). This is based on the content, so changing the format does not
+    "fix" an anti-pattern.
   - **Open with what it covers:** Let readers immediately determine if the
     document is relevant.
 - **Timeless:**
@@ -55,10 +56,11 @@ principles are defaults; a good enough reason can override them.
   - **Durable content:** Avoid claims and references that break when unrelated
     things change -- "currently," "the only," "the largest," counts ("three
     modules"), line numbers, and measurements without their conditions.
-- **Make it readable:**
+- **Make it readable:** Formatting allowed content
   - **Wording:** Aim for clarity, not brevity: use plain words, and don't delete
     words the audience needs. Fragments are fine when nothing is missing.
-  - **Structure:** Tables and bullets for enumerable facts.
+  - **Structure:** Tables and bullets for enumerable facts. Use nested bullets
+    for multiple closely related points among less related points.
   - **One point per item:** Lead with the claim; one claim per paragraph or
     bullet.
   - **Terms:** One established word or phrase per concept, and keep using it.
@@ -109,8 +111,13 @@ principles are defaults; a good enough reason can override them.
 
 Reviewers and agents must reject diffs that introduce:
 
+- **Changing _formatting_ to dodge _content_ rules:** What to write is based on
+  content. Do not write:
+  - Directory listings in prose
+  - Command output paraphrasing as bullets
 - **Directory and module listings:** Do not commit file trees or manual module
-  inventories; use file system commands or IDE search instead.
+  inventories; use file system commands or IDE search instead. Whether something
+  counts as listings depends on the contents, not the format.
 - **Volatile anchors:** Do not reference line numbers, WIP commit hashes, or
   temporary branch names. Use symbol names or stable file paths.
 - **Ephemeral dumps:** Do not commit debug logs, one-off terminal outputs,
