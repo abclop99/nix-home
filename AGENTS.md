@@ -128,8 +128,11 @@ Reviewers and agents must reject diffs that introduce:
   active docs. State only how the system currently behaves.
 - **Command output paraphrasing:** Do not summarize CLI or test suite output;
   state the command required to inspect it.
-- **Buried points:** Do not write paragraphs or bullets that fail to state
-  their main claim in the opening lead-in or that contain multiple claims.
+- **Buried points:** Lead each paragraph or bullet with its main claim. A block
+  of text with multiple main points is _not allowed_.
+- **Unnested related points:** When several related points would otherwise sit
+  at the same level as unrelated bullets, nest them under a shared parent
+  bullet.
 
 ### 4. Maintenance Without Relying on Heroic Diligence
 
