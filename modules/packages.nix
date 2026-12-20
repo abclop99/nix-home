@@ -49,9 +49,8 @@ let
     # doing anything, non-blocking and near-silent.
     #
     # Nothing in this repo needs it. eww's scripts carry their own interpreter
-    # in their shebangs (ewwScripts, modules/hyprland.nix) and the contrast-audit
-    # harness carries its own python3.withPackages (flake.nix), so both keep
-    # working if this line ever goes away again.
+    # in their shebangs (ewwScripts, modules/hyprland.nix), so they keep
+    # working without this package.
     python3
   ];
 
