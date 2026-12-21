@@ -21,6 +21,9 @@ dotfiles, and services declaratively as a flake.
 - `private/` holds machine-local configuration tracked as placeholders whose
   real values live only in the working tree.
 
+Some directories have their own `AGENTS.md`, which AI agents are expected to
+load automatically into context when working in that directory.
+
 ## Build & Apply Commands
 
 - Build-related commands:
@@ -63,6 +66,10 @@ _This document is intended to be portable to different codebases and repos._
 Use this document for code reviews, human onboarding, and setting
 repository-wide standards. It covers active docs and code comments. Intentional
 archives (records kept for history) are out of scope, not banned.
+
+Apply these guidelines whenever writing, editing, or reviewing documentation.
+For edits and reviews, apply them only to the changed text or code and anything
+it interacts with.
 
 ### 1. Core Principles
 
@@ -152,7 +159,7 @@ principles are defaults; a good enough reason can override them.
 
 ### 3. The Anti-Pattern Blacklist (Auto-Reject in Review)
 
-Reviewers and agents must reject diffs that introduce:
+Reviewers and agents **must reject** diffs that introduce:
 
 - **Changing _formatting_ to dodge _content_ rules:** What to write is based on
   content. Do not write:
