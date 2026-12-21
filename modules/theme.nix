@@ -374,6 +374,16 @@ in
       '';
     };
 
+    # Keep darkman running across activations. Updates will not apply to the
+    # running unit until you log out and back in, reboot, or restart darkman
+    # manually.
+    #
+    # An activation triggered by darkman runs inside darkman.service. If that
+    # activation stops darkman (because its unit changed), systemd kills the
+    # activation along with it, after some units have been stopped but before
+    # they are started again.
+    systemd.user.services.darkman.Unit.X-SwitchMethod = "keep-old";
+
     # Fixed-time schedule, used only when no coordinates are set. darkman runs
     # its mode scripts on any transition, manual ones included, so `darkman set`
     # drives the same specialisation switch that a solar transition would --
