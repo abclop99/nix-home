@@ -42,10 +42,6 @@ load automatically into context when working in that directory.
 
 ## Conventions
 
-- Ask before running anything disruptive to the live session. This includes
-  `hm-switch`, starting `hyprlock` (even for a `timeout` config audit),
-  restarting certain user units such as `eww-daemon` or `hypridle`, and
-  `darkman toggle`.
 - Committing
   - Use atomic commits when possible: each commit is responsible for one thing
     and one thing only.
@@ -58,6 +54,15 @@ load automatically into context when working in that directory.
   - See the `editor.nix` module and `hx --health [language]` for other languages
 - Prefer Fish-compatible commands for the user unless the user is in a
   `nix shell` (which uses `bash` by default).
+
+## Other rules
+
+- Ask before running anything disruptive to the live session. This includes
+  `hm-switch`, starting `hyprlock` (even for a `timeout` config audit),
+  restarting certain user units such as `eww-daemon` or `hypridle`, and
+  `darkman toggle`.
+- Do **not** try to get around any restrictions without explicit permission from
+  the user.
 
 ## Documentation Guidelines
 
