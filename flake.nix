@@ -39,7 +39,13 @@
   };
 
   outputs =
-    inputs@{ self, nixpkgs, home-manager, catppuccin, ... }:
+    inputs@{
+      self,
+      nixpkgs,
+      home-manager,
+      catppuccin,
+      ...
+    }:
     let
       system = "x86_64-linux";
       pkgs = import nixpkgs {

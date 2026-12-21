@@ -10,12 +10,16 @@ in
     programs.git = {
       enable = true;
 
-      signing = if private.signingKey != null then {
-        signByDefault = true;
-        key = private.signingKey;
-      } else {
-        key = null;
-      };
+      signing =
+        if private.signingKey != null then
+          {
+            signByDefault = true;
+            key = private.signingKey;
+          }
+        else
+          {
+            key = null;
+          };
 
       settings = {
         # Dropped when null rather than written empty: an empty user.email
@@ -37,13 +41,15 @@ in
       enableGitIntegration = true;
     };
 
-    xdg.configFile."gitmoji-nodejs/config.json".text = (builtins.toJSON {
-      autoAdd = false;
-      emojiFormat = "emoji";
-      scopePrompt = true;
-      messagePrompt = false;
-      capitalizeTitle = true;
-    });
+    xdg.configFile."gitmoji-nodejs/config.json".text = (
+      builtins.toJSON {
+        autoAdd = false;
+        emojiFormat = "emoji";
+        scopePrompt = true;
+        messagePrompt = false;
+        capitalizeTitle = true;
+      }
+    );
 
     programs.gh = {
       enable = true;

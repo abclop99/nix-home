@@ -78,11 +78,8 @@
         ControlMaster = "auto";
       };
 
-      extraConfig = if (builtins.pathExists ./private/ssh/config) then
-        (builtins.readFile ./private/ssh/config)
-      else
-        ""
-      ;
+      extraConfig =
+        if (builtins.pathExists ./private/ssh/config) then (builtins.readFile ./private/ssh/config) else "";
     };
 
     fonts.fontconfig.enable = true;

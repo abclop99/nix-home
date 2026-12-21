@@ -162,9 +162,15 @@ in
         # as the eww-daemon and eww-bars user units below. $menu is walker,
         # resolved through modules/launcher.nix's service package so the bind
         # and the resident service are the same build.
-        terminal = { _var = "${pkgs.kitty}/bin/kitty"; };
-        menu = { _var = "${config.services.walker.package}/bin/walker"; };
-        lock = { _var = "${pkgs.systemd}/bin/loginctl lock-session"; };
+        terminal = {
+          _var = "${pkgs.kitty}/bin/kitty";
+        };
+        menu = {
+          _var = "${config.services.walker.package}/bin/walker";
+        };
+        lock = {
+          _var = "${pkgs.systemd}/bin/loginctl lock-session";
+        };
 
         # Environment. Each entry is hl.env(name, value).
         env = [
@@ -1007,8 +1013,15 @@ in
     systemd.user.services.nm-applet = {
       Unit = {
         Description = "NetworkManager applet";
-        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
-        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        PartOf = [
+          "graphical-session.target"
+          "eww-daemon.service"
+        ];
+        After = [
+          "graphical-session.target"
+          "eww-daemon.service"
+          "eww-bars.service"
+        ];
         ConditionEnvironment = "WAYLAND_DISPLAY";
         StartLimitIntervalSec = 0;
       };
@@ -1028,8 +1041,15 @@ in
     systemd.user.services.keepassxc = {
       Unit = {
         Description = "KeePassXC";
-        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
-        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        PartOf = [
+          "graphical-session.target"
+          "eww-daemon.service"
+        ];
+        After = [
+          "graphical-session.target"
+          "eww-daemon.service"
+          "eww-bars.service"
+        ];
         ConditionEnvironment = "WAYLAND_DISPLAY";
         StartLimitIntervalSec = 0;
       };
@@ -1046,8 +1066,15 @@ in
     systemd.user.services.antimicrox = {
       Unit = {
         Description = "AntiMicroX";
-        PartOf = [ "graphical-session.target" "eww-daemon.service" ];
-        After = [ "graphical-session.target" "eww-daemon.service" "eww-bars.service" ];
+        PartOf = [
+          "graphical-session.target"
+          "eww-daemon.service"
+        ];
+        After = [
+          "graphical-session.target"
+          "eww-daemon.service"
+          "eww-bars.service"
+        ];
         ConditionEnvironment = "WAYLAND_DISPLAY";
         StartLimitIntervalSec = 0;
       };
@@ -1069,7 +1096,10 @@ in
     # wrapper's command line; the process itself is `python`.
     services.blueman-applet = {
       enable = true;
-      systemdTargets = [ "graphical-session.target" "eww-daemon.service" ];
+      systemdTargets = [
+        "graphical-session.target"
+        "eww-daemon.service"
+      ];
     };
     systemd.user.services.blueman-applet = {
       Unit = {
@@ -1443,7 +1473,7 @@ in
             {
               timeout = 270; # 4.5 min (30s before lock at 300s)
               # Set monitor backlight to log
-              on-timeout = "${pkgs.brightnessctl}/bin/brightnessctl --save set 10% -e"; 
+              on-timeout = "${pkgs.brightnessctl}/bin/brightnessctl --save set 10% -e";
               # Restore monitor backlight
               on-resume = "${pkgs.brightnessctl}/bin/brightnessctl --restore";
             }

@@ -94,8 +94,9 @@ let
   # light mode through 00:00-06:59.
   checkTime =
     name: v:
-    lib.throwIf (builtins.match "[0-9]{2}:[0-9]{2}:[0-9]{2}" v == null)
-      "private/location.nix: ${name} must be HH:MM:SS (got \"${v}\")" v;
+    lib.throwIf (
+      builtins.match "[0-9]{2}:[0-9]{2}:[0-9]{2}" v == null
+    ) "private/location.nix: ${name} must be HH:MM:SS (got \"${v}\")" v;
   lightAt = checkTime "lightAt" (location.lightAt or "07:00:00");
   darkAt = checkTime "darkAt" (location.darkAt or "19:00:00");
 
@@ -332,7 +333,8 @@ in
       # instead be believed, putting sunrise and sunset on the equator.
       settings = {
         usegeoclue = false;
-      } // lib.optionalAttrs solar {
+      }
+      // lib.optionalAttrs solar {
         lat = location.latitude;
         lng = location.longitude;
       };

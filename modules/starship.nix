@@ -12,8 +12,8 @@
     os = {
       disabled = false;
       symbols = {
-        AIX = "➿ ";              # TODO
-        Alpaquita = " ";         # Standin for logo
+        AIX = "➿ "; # TODO
+        Alpaquita = " "; # Standin for logo
         AlmaLinux = " ";
         Alpine = " ";
         Amazon = " ";
@@ -22,40 +22,40 @@
         Artix = " ";
         CentOS = " ";
         Debian = " ";
-        DragonFly = " ";         # Standin for logo
-        Emscripten = "🔗 ";       # TODO
+        DragonFly = " "; # Standin for logo
+        Emscripten = "🔗 "; # TODO
         EndeavourOS = " ";
         Fedora = " ";
         FreeBSD = " ";
         Garuda = " ";
         Gentoo = " ";
-        HardenedBSD = " ";       # Standin for logo
+        HardenedBSD = " "; # Standin for logo
         Illumos = " ";
         Kali = " ";
         Linux = " ";
-        Mabox = " ";             # Standin for logo
+        Mabox = " "; # Standin for logo
         Macos = " ";
         Manjaro = " ";
         Mariner = "󰠅 ";
-        MidnightBSD = " ";      # Standin for logo
+        MidnightBSD = " "; # Standin for logo
         Mint = "󰣭 ";
-        NetBSD = "󰉀 ";            # Standin for logo
+        NetBSD = "󰉀 "; # Standin for logo
         NixOS = " ";
         OpenBSD = " ";
-        OpenCloudOS = " ";       # Standin for logo
+        OpenCloudOS = " "; # Standin for logo
         openEuler = "󰯷 ";
         openSUSE = " ";
-        OracleLinux = " ";       # Oracle logo looks weird so small.
+        OracleLinux = " "; # Oracle logo looks weird so small.
         Pop = " ";
         Raspbian = " ";
         Redhat = " ";
         RedHatEnterprise = " ";
         RockyLinux = " ";
-        Redox = "󰹻 ";             # Atom icon standin for Redox logo
+        Redox = "󰹻 "; # Atom icon standin for Redox logo
         Solus = " ";
         SUSE = " ";
         Ubuntu = " ";
-        Ultramarine = "󰞍 ";       # Standin; Ultramarine logo is a single wave
+        Ultramarine = "󰞍 "; # Standin; Ultramarine logo is a single wave
         Unknown = " ";
         Void = " ";
         Windows = " ";
@@ -89,12 +89,12 @@
       sigint_symbol = "󰟾 ";
       signal_symbol = "  ";
     };
-    
+
     sudo = {
       disabled = false;
       symbol = " ";
     };
-    
+
     time.disabled = false;
 
     # Some other miscellaneous symbols
@@ -133,8 +133,8 @@
     nix_shell.symbol = " ";
     nodejs.symbol = " ";
     ocaml.symbol = " ";
-    odin.symbol = " ";                # Not in nerd fonts
-    opa.symbol = "󰉟 ";                 # No horned helmet
+    odin.symbol = " "; # Not in nerd fonts
+    opa.symbol = "󰉟 "; # No horned helmet
     openstack.symbol = " ";
     package.symbol = " ";
     perl.symbol = " ";
@@ -143,10 +143,10 @@
     pulumi.symbol = " ";
     purescript.symbol = " ";
     python.symbol = "󰌠 ";
-    rlang.symbol = "󰟔 ";               # Sorted by "R"
-    raku.symbol = "󱖉 ";                # Replacement for logo
+    rlang.symbol = "󰟔 "; # Sorted by "R"
+    raku.symbol = "󱖉 "; # Replacement for logo
     ruby.symbol = " ";
-    rust.symbol = " ";                # Rust logo: 󱘗 
+    rust.symbol = " "; # Rust logo: 󱘗
     scala.symbol = " ";
     solidity.symbol = " ";
     spack.symbol = " ";
@@ -155,6 +155,6 @@
     typst.symbol = " ";
     vagrant.symbol = " ";
     vlang.symbol = " ";
-    zig.symbol = " ";                 # nf-dev-zig does not work: " ";
+    zig.symbol = " "; # nf-dev-zig does not work: " ";
   };
 }

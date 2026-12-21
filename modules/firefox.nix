@@ -135,7 +135,7 @@
           dearrow
           qr-code-address-bar
           sponsorblock
-          tridactyl        # Vim-like interface for Firefox
+          tridactyl # Vim-like interface for Firefox
           ublacklist
           unpaywall
           user-agent-string-switcher
@@ -154,50 +154,61 @@
 
           engines = {
             "Nix Packages" = {
-              urls = [{
-                template = "https://search.nixos.org/packages";
-                params = [
-                  { name = "type"; value = "packages"; }
-                  { name = "query"; value = "{searchTerms}"; }
-                ];
-              }];
+              urls = [
+                {
+                  template = "https://search.nixos.org/packages";
+                  params = [
+                    {
+                      name = "type";
+                      value = "packages";
+                    }
+                    {
+                      name = "query";
+                      value = "{searchTerms}";
+                    }
+                  ];
+                }
+              ];
               icon = "${pkgs.nixos-icons}/share/icons/hicolor/scalable/apps/nix-snowflake.svg";
               definedAliases = [ "@np" ];
             };
-            
+
             "NixOS Wiki" = {
-              urls = [{ template = "https://nixos.wiki/index.php?search={searchTerms}"; }];
+              urls = [ { template = "https://nixos.wiki/index.php?search={searchTerms}"; } ];
               icon = "https://nixos.wiki/favicon.png";
               updateInterval = 24 * 60 * 60 * 1000; # Every day
               definedAliases = [ "@nw" ];
             };
 
             "MyNixOS" = {
-              urls = [{ template = "https://mynixos.com/search?search={searchTerms}"; }];
+              urls = [ { template = "https://mynixos.com/search?search={searchTerms}"; } ];
               icon = "https://mynixos.com/static/icons/nix-snowflake-white.svg";
               updateInterval = 24 * 60 * 60 * 1000; # Every day
               definedAliases = [ "@mynixos" ];
             };
 
             "Arch Wiki" = {
-              urls = [{ template = "https://wiki.archlinux.org/index.php?search={searchTerms}"; }];
+              urls = [ { template = "https://wiki.archlinux.org/index.php?search={searchTerms}"; } ];
               icon = "https://wiki.archlinux.org/favicon.ico";
               updateInterval = 24 * 60 * 60 * 1000; # Every day
               definedAliases = [ "@aw" ];
             };
 
             "Lib.rs" = {
-              urls = [{ template = "https://lib.rs/search?q={searchTerms}"; }];
+              urls = [ { template = "https://lib.rs/search?q={searchTerms}"; } ];
               icon = "https://lib.rs/favicon.ico";
               updateInterval = 24 * 60 * 60 * 1000; # Every day
               definedAliases = [ "@rs" ];
             };
 
             ecosia = {
-              urls = [{ template = "https://www.ecosia.org/search?q={searchTerms}"; }];
+              urls = [ { template = "https://www.ecosia.org/search?q={searchTerms}"; } ];
               icon = "https://www.ecosia.org/static/icons/favicon.ico";
               updateInterval = 24 * 60 * 60 * 1000; # Every day
-              definedAliases = [ "@e" "@ecosia" ];
+              definedAliases = [
+                "@e"
+                "@ecosia"
+              ];
             };
 
             bing.metaData.alias = "@b";
@@ -208,7 +219,8 @@
         settings = {
           # Extensions
           "extensions.activeThemeID" = pkgs.nur.repos.rycee.firefox-addons.theme-nord-polar-night.addonId;
-          "extensions.webextensions.ExtensionStorageIDB.migrated.${pkgs.nur.repos.rycee.firefox-addons.keepassxc-browser.addonId}" = true;
+          "extensions.webextensions.ExtensionStorageIDB.migrated.${pkgs.nur.repos.rycee.firefox-addons.keepassxc-browser.addonId}" =
+            true;
 
           # For TST userChrome CSS
           "toolkit.legacyUserProfileCustomizations.stylesheets" = true; # Enable userChrome and userContent
@@ -317,7 +329,6 @@
         '';
         # userContent = "";
       };
-      
     };
   };
 }
