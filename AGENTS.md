@@ -147,13 +147,23 @@ principles are defaults; a good enough reason can override them.
     without an issue link.
 
 - **Entry points -- Where to start**
-  - **`README.md`:** Human entry point. Summarizes the project, repository
-    structure, setup/test commands, environment requirements, and links to
-    deeper documentation.
-  - **`AGENTS.md`:** Agent entry point. Lists commands, repo invariants,
-    tool/environment constraints, and pointers to authoritative docs.
-  - **Shared facts:** Designate one source as authoritative and link to it. Keep
-    duplicated surfaces minimal.
+  - **`README.md`**
+    - **Overview:** Gives readers the high-level picture of what the project
+      provides. Add supporting sections only when there is content to put in
+      them.
+    - **Getting started:** Human-facing introduction. Explains what the
+      repository is, what it requires, and how to set it up and use it; links to
+      deeper documentation.
+  - **`AGENTS.md` -- Working reference:** Agent-facing context for changing the
+    repository. Covers layout, detailed commands and caveats, rules and
+    conventions, and documentation guidelines; links to authoritative docs for
+    detail.
+  - **Shared facts:**
+    - **Project summary:** Keep the brief project summary in both entry points.
+      Both need immediate orientation, and the summary is concise and stable,
+      so the copies are unlikely to drift.
+    - **All other facts:** Designate one source as authoritative and link to it;
+      keep duplicated surfaces minimal.
   - **Not here:** Prose tutorials, file listings, architectural essays, history,
     or full directory trees. For `AGENTS.md`, avoid duplicating rules from
     shared agent files.
