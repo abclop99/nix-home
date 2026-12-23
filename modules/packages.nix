@@ -1,15 +1,9 @@
 {
   pkgs,
-  inputs,
   ...
 }:
 
 let
-  pkgs-unstable = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config = import ../nixpkgs-config.nix;
-  };
-
   fonts = with pkgs; [
     nerd-fonts.fira-code
     nerd-fonts.victor-mono
@@ -80,18 +74,10 @@ let
     exiftool
     vorbis-tools
   ];
-
-  # Unstable packages go here
-  unstable = with pkgs-unstable; [
-    # OpenCode Desktop and CLI
-    # Need to be up to date to work with SSH (no another instance)
-    opencode
-    opencode-desktop # Stable version uses EOL Electron
-  ];
 in
 {
   config = {
-    home.packages = fonts ++ cliTools ++ apps ++ gaming ++ mediaTools ++ unstable;
+    home.packages = fonts ++ cliTools ++ apps ++ gaming ++ mediaTools;
 
     # HM-managed so Catppuccin can theme them (see catppuccin.* in modules/theme.nix).
     programs.zellij = {

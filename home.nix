@@ -15,6 +15,7 @@
     ./modules/vscode.nix
     ./modules/theme.nix
     ./modules/wallpaper.nix
+    ./modules/ai.nix
   ];
 
   config = {
