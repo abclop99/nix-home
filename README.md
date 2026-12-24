@@ -19,12 +19,17 @@ home-manager build --flake .#default
 ```
 
 The standalone output sets generic placeholder values for the required
-`home.username`, `home.homeDirectory`, and `home.stateVersion` options. Builds
-go into `./result`; per-variant outputs are under
+`home.username`, `home.homeDirectory`, `home.stateVersion`,
+`modules.flake.path`, and `modules.flake.output` options. Builds go into
+`./result`; per-variant outputs are under
 `./result/specialisation/{specialization}/`. Run `nix flake update` from the
-repository root to update pinned inputs. Machine-specific configurations live in
-a separate flake that imports this repository and calls `lib.mkHome` with its
-own modules, which must set those three options.
+repository root to update pinned inputs.
+
+## Consumer flakes
+
+Machine-specific configurations live in a separate flake that consumes this
+repository as a flake input and calls `lib.mkHome` with its own modules. Those
+modules must set the required options listed under [Quick usage](#quick-usage).
 
 ## Documentation
 

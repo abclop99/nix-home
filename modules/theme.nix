@@ -84,6 +84,8 @@ let
   # a valid state and selects geoclue.
   location = import ../private/location.nix;
   manualLocation = (location.latitude or null) != null && (location.longitude or null) != null;
+
+  flakeRef = "${config.modules.flake.path}#${config.modules.flake.output}";
 in
 {
   options.theme = {
@@ -330,7 +332,7 @@ in
         trap '${pkgs.libnotify}/bin/notify-send -u critical "theme switch failed" "dark mode"' ERR
         export PATH=${pkgs.nix}/bin:$PATH
         ${config.home.profileDirectory}/bin/home-manager switch \
-          --flake ${config.home.homeDirectory}/.config/home-manager/private#default \
+          --flake ${flakeRef} \
           --specialisation dark
         ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true
@@ -340,7 +342,7 @@ in
         trap '${pkgs.libnotify}/bin/notify-send -u critical "theme switch failed" "light mode"' ERR
         export PATH=${pkgs.nix}/bin:$PATH
         ${config.home.profileDirectory}/bin/home-manager switch \
-          --flake ${config.home.homeDirectory}/.config/home-manager/private#default \
+          --flake ${flakeRef} \
           --specialisation light
         ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true

@@ -53,9 +53,10 @@
 
       # Build a home configuration from the shared modules. Consumers provide
       # extra modules for machine values/options, including the required
-      # `home.username`, `home.homeDirectory`, and `home.stateVersion` options,
-      # while this function keeps nixpkgs config, overlays, catppuccin, and
-      # flake inputs in one place.
+      # `home.username`, `home.homeDirectory`, `home.stateVersion`,
+      # `modules.flake.path`, and `modules.flake.output` options, while this
+      # function keeps nixpkgs config, overlays, catppuccin, and flake inputs in
+      # one place.
       mkHome =
         {
           system ? "x86_64-linux",

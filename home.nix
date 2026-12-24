@@ -7,6 +7,7 @@
     ./modules/terminal.nix
     ./modules/git.nix
     ./modules/services.nix
+    ./modules/flake.nix
     ./modules/hyprland.nix
     ./modules/launcher.nix
     ./modules/rustdesk.nix

@@ -1,8 +1,8 @@
 { config, ... }:
 let
-  # The private flake owns the home configuration and consumes this flake as
+  # The consumer flake owns the home configuration and consumes this flake as
   # its reusable input.
-  hmFlake = "${config.home.homeDirectory}/.config/home-manager/private#default";
+  hmFlake = "${config.modules.flake.path}#${config.modules.flake.output}";
 in
 {
   config = {
