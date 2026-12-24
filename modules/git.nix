@@ -62,9 +62,5 @@ in
         gh-notify
       ];
     };
-
-    programs.gpg = {
-      enable = true;
-    };
   };
 }

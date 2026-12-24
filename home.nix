@@ -6,6 +6,7 @@
     ./modules/editor.nix
     ./modules/terminal.nix
     ./modules/git.nix
+    ./modules/gpg.nix
     ./modules/services.nix
     ./modules/flake.nix
     ./modules/hyprland.nix
