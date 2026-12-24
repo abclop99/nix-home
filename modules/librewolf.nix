@@ -1,7 +1,17 @@
-{ ... }:
+{
+  config,
+  lib,
+  ...
+}:
 
 {
-  config = {
+  options.modules.librewolf.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable LibreWolf configuration.";
+  };
+
+  config = lib.mkIf config.modules.librewolf.enable {
     programs.librewolf = {
       enable = true;
 

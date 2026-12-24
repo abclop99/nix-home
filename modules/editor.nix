@@ -1,6 +1,17 @@
-{ pkgs, ... }:
 {
-  config = {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  options.modules.editor.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable editor configuration.";
+  };
+
+  config = lib.mkIf config.modules.editor.enable {
     programs.helix = {
       enable = true;
       defaultEditor = true;

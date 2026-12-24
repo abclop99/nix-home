@@ -1,11 +1,18 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   # The consumer flake owns the home configuration and consumes this flake as
   # its reusable input.
   hmFlake = "${config.modules.flake.path}#${config.modules.flake.output}";
+  hmSwitchSpecialisation = lib.optionalString config.modules.theme.enable " --specialisation (darkman get)";
 in
 {
-  config = {
+  options.modules.shell.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable shared shell configuration.";
+  };
+
+  config = lib.mkIf config.modules.shell.enable {
     programs.fish = {
       enable = true;
       shellAliases = {
@@ -27,7 +34,7 @@ in
 
         youtube-download = "yt-dlp -x -f 'bestaudio[ext=m4a]' --add-metadata --embed-thumbnail --sponsorblock-remove music_offtopic";
 
-        hm-switch = "home-manager switch --flake ${hmFlake} --specialisation (darkman get)";
+        hm-switch = "home-manager switch --flake ${hmFlake}${hmSwitchSpecialisation}";
         hm-build = "home-manager build --flake ${hmFlake}";
 
       };

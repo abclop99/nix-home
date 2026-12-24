@@ -1,4 +1,6 @@
 {
+  config,
+  lib,
   pkgs,
   ...
 }:
@@ -76,7 +78,13 @@ let
   ];
 in
 {
-  config = {
+  options.modules.packages.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable shared package configuration.";
+  };
+
+  config = lib.mkIf config.modules.packages.enable {
     home.packages = fonts ++ cliTools ++ apps ++ gaming ++ mediaTools;
 
     # HM-managed so Catppuccin can theme them (see catppuccin.* in modules/theme.nix).

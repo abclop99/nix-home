@@ -1,4 +1,9 @@
-{ lib, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # Identity and signing key. These belong to whoever runs the config, not to
   # whoever wrote it, so they are skip-worktree'd: null placeholder in git,
@@ -6,7 +11,13 @@ let
   private = import ../private/git.nix;
 in
 {
-  config = {
+  options.modules.git.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable Git-related configuration.";
+  };
+
+  config = lib.mkIf config.modules.git.enable {
     programs.git = {
       enable = true;
 

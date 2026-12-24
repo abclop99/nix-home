@@ -76,7 +76,13 @@ let
   wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
 in
 {
-  config = {
+  options.modules.wallpaper.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable wallpaper configuration.";
+  };
+
+  config = lib.mkIf config.modules.wallpaper.enable {
     # A single symlinked subdirectory rather than nine separate entries: an
     # image-set change then never churns $HOME, and files dropped in by hand
     # live in the parent, where they cannot collide with a declared name (a

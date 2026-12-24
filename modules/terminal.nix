@@ -1,6 +1,17 @@
-{ pkgs, ... }:
 {
-  config = {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  options.modules.terminal.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable terminal emulator configuration.";
+  };
+
+  config = lib.mkIf config.modules.terminal.enable {
     programs.kitty = {
       enable = true;
       shellIntegration.enableFishIntegration = true;

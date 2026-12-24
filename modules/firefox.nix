@@ -1,7 +1,18 @@
-{ pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 
 {
-  config = {
+  options.modules.firefox.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable Firefox configuration.";
+  };
+
+  config = lib.mkIf config.modules.firefox.enable {
     # Firefox
     programs.firefox = {
       enable = true;

@@ -119,8 +119,13 @@ let
   });
 in
 {
+  options.modules.hyprland.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable Hyprland configuration.";
+  };
 
-  config = {
+  config = lib.mkIf config.modules.hyprland.enable {
 
     # Other packages
     home.packages = with pkgs; [
@@ -159,14 +164,12 @@ in
       settings = {
         # Program paths are Lua locals in the generated file (configType is
         # "lua", which has no `$var` indirection). The bar is not here: it runs
-        # as the eww-daemon and eww-bars user units below. $menu is walker,
-        # resolved through modules/launcher.nix's service package so the bind
-        # and the resident service are the same build.
+        # as the eww-daemon and eww-bars user units below. When the launcher
+        # module is enabled, $menu is walker, resolved through
+        # modules/launcher.nix's service package so the bind and the resident
+        # service are the same build.
         terminal = {
           _var = "${pkgs.kitty}/bin/kitty";
-        };
-        menu = {
-          _var = "${config.services.walker.package}/bin/walker";
         };
         lock = {
           _var = "${pkgs.systemd}/bin/loginctl lock-session";
@@ -398,10 +401,6 @@ in
         bind = [
           # Keybinds for launching stuff
           (mkBind {
-            key = "SPACE";
-            dsp = "hl.dsp.exec_cmd(menu)";
-          })
-          (mkBind {
             key = "RETURN";
             dsp = "hl.dsp.exec_cmd(terminal)";
           })
@@ -419,15 +418,6 @@ in
           (mkBind {
             key = "L";
             dsp = "hl.dsp.exec_cmd(lock)";
-          })
-          # Shuffle the wallpaper now. With no monitor argument this
-          # advances every output, and each keeps its own queue, so the
-          # two land on different images. wpaperctl comes from
-          # services.wpaperd.package so the CLI can never be a different
-          # version from the daemon.
-          (mkBind {
-            key = "B";
-            dsp = "hl.dsp.exec_cmd(\"${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper\")";
           })
 
           ## Keybinds for window managment
@@ -750,6 +740,23 @@ in
             opts.mouse = true;
           })
         ]
+        ++ lib.optionals config.modules.launcher.enable [
+          (mkBind {
+            key = "SPACE";
+            dsp = "hl.dsp.exec_cmd(menu)";
+          })
+        ]
+        ++ lib.optionals config.modules.wallpaper.enable [
+          # Shuffle the wallpaper now. With no monitor argument this
+          # advances every output, and each keeps its own queue, so the
+          # two land on different images. wpaperctl comes from
+          # services.wpaperd.package so the CLI can never be a different
+          # version from the daemon.
+          (mkBind {
+            key = "B";
+            dsp = "hl.dsp.exec_cmd(\"${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper\")";
+          })
+        ]
         ++ (
           # workspaces Shortcuts
           # binds $mod + [shift +] {1..10} to [move to] workspace {1..10}
@@ -843,6 +850,11 @@ in
             stay_focused = true;
           }
         ];
+      }
+      // lib.optionalAttrs config.modules.launcher.enable {
+        menu = {
+          _var = "${config.services.walker.package}/bin/walker";
+        };
       };
 
       # `hl.exec_cmd` runs immediately (the old `exec`). The `hl.on` startup

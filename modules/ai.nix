@@ -1,4 +1,10 @@
-{ pkgs, inputs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  inputs,
+  ...
+}:
 let
   pkgs-unstable = import inputs.nixpkgs-unstable {
     inherit (pkgs.stdenv.hostPlatform) system;
@@ -6,8 +12,13 @@ let
   };
 in
 {
+  options.modules.ai.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable AI tool configuration.";
+  };
 
-  config = {
+  config = lib.mkIf config.modules.ai.enable {
     home.packages = with pkgs; [
       opencode-desktop # Desktop frontend for OpenCode
     ];

@@ -1,6 +1,17 @@
-{ pkgs, ... }:
 {
-  config = {
+  config,
+  lib,
+  pkgs,
+  ...
+}:
+{
+  options.modules.vscode.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable VS Code configuration.";
+  };
+
+  config = lib.mkIf config.modules.vscode.enable {
     programs.vscode = {
       enable = true;
       profiles.default = {

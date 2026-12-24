@@ -1,20 +1,26 @@
-{ config, ... }:
+{ config, lib, ... }:
 {
-  config = {
+  options.modules.services.enable = lib.mkOption {
+    type = lib.types.bool;
+    default = true;
+    description = "Enable shared service configuration.";
+  };
+
+  config = lib.mkIf config.modules.services.enable {
     services.gnome-keyring = {
-      enable = true;
+      enable = lib.mkDefault true;
     };
 
     services.syncthing = {
-      enable = true;
-      tray.enable = true;
+      enable = lib.mkDefault true;
+      tray.enable = lib.mkDefault true;
     };
 
     services.mpd = {
-      enable = true;
+      enable = lib.mkDefault true;
     };
 
-    services.udiskie.enable = true;
+    services.udiskie.enable = lib.mkDefault true;
 
     services.home-manager.autoUpgrade = {
       # Disabled: this switches unattended over whatever network exists, but
@@ -23,21 +29,21 @@
       # after `nix flake update` leaves flake.lock advanced with nothing
       # switched — which breaks the next manual hm-switch too. Re-enable once
       # the nix *daemon* has a working proxy (system-level, /persist/etc/nixos).
-      enable = false;
-      useFlake = true;
-      flakeDir = config.modules.flake.path;
-      frequency = "weekly";
+      enable = lib.mkDefault false;
+      useFlake = lib.mkDefault true;
+      flakeDir = lib.mkDefault config.modules.flake.path;
+      frequency = lib.mkDefault "weekly";
       # HM 26.05 changed this default to [ ]; pin the pre-26.05 value so the
       # weekly auto-upgrade still runs nix flake update before switching.
-      preSwitchCommands = [ "nix flake update" ];
+      preSwitchCommands = lib.mkDefault [ "nix flake update" ];
     };
 
-    services.home-manager.autoExpire.enable = true;
+    services.home-manager.autoExpire.enable = lib.mkDefault true;
 
     nix.gc = {
-      automatic = true;
-      dates = "monthly";
-      options = "--delete-older-than 30d";
+      automatic = lib.mkDefault true;
+      dates = lib.mkDefault "monthly";
+      options = lib.mkDefault "--delete-older-than 30d";
     };
   };
 }
