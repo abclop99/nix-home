@@ -52,8 +52,10 @@
         };
 
       # Build a home configuration from the shared modules. Consumers provide
-      # extra modules for machine values/options while this function keeps
-      # nixpkgs config, overlays, catppuccin, and flake inputs in one place.
+      # extra modules for machine values/options, including the required
+      # `home.username`, `home.homeDirectory`, and `home.stateVersion` options,
+      # while this function keeps nixpkgs config, overlays, catppuccin, and
+      # flake inputs in one place.
       mkHome =
         {
           system ? "x86_64-linux",
@@ -74,6 +76,8 @@
         inherit mkHome;
       };
 
-      homeConfigurations.default = mkHome { };
+      homeConfigurations.default = mkHome {
+        modules = [ ./standalone.nix ];
+      };
     };
 }

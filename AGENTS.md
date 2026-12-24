@@ -16,7 +16,8 @@ This repository provides reusable
 NixOS system, a `lib.mkHome` builder for consumer flakes, and a standalone
 `homeConfigurations.default` for testing the shared modules.
 
-Usage and build commands are documented in [README.md](/README.md).
+Usage, required consumer options, and build commands are documented in
+[README.md](/README.md).
 
 The `private/` directory holds machine-local configuration tracked as
 placeholders whose real values live only in the working tree.

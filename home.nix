@@ -43,18 +43,13 @@
       '';
     };
 
-    home.username = "abclop99";
-    home.homeDirectory = "/home/abclop99";
-    home.stateVersion = "23.11";
-
     xdg = {
       enable = true;
       userDirs = {
         enable = true;
         createDirectories = true;
-        # Explicitly set true to choose the legacy default for
-        # `home.stateVersion` 23.11, keeping XDG_*_DIR vars exported and
-        # silencing Home Manager's stateVersion migration warning.
+        # Set explicitly so XDG_*_DIR variables are exported regardless of the
+        # stateVersion-dependent default.
         setSessionVariables = true;
       };
     };

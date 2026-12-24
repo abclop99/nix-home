@@ -18,11 +18,13 @@ Build the standalone default configuration from the repository root:
 home-manager build --flake .#default
 ```
 
-Builds go into `./result`; per-variant outputs are under
+The standalone output sets generic placeholder values for the required
+`home.username`, `home.homeDirectory`, and `home.stateVersion` options. Builds
+go into `./result`; per-variant outputs are under
 `./result/specialisation/{specialization}/`. Run `nix flake update` from the
 repository root to update pinned inputs. Machine-specific configurations live in
 a separate flake that imports this repository and calls `lib.mkHome` with its
-own modules.
+own modules, which must set those three options.
 
 ## Documentation
 
