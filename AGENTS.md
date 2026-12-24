@@ -28,7 +28,10 @@ load automatically into context when working in that directory.
 
 - Committing
   - Use atomic commits when possible: each commit is responsible for one thing
-    and one thing only.
+    and one thing only. Do it well.
+    - The repo state between each commit should be clean and working.
+    - Anti-pattern: A commit folowed by fixes that should be part of the
+      original commit
   - Commit messages use gitmoji format: an emoji prefix plus a scope in
     parentheses, where the scope is the module or area name. Gitmojis are found
     at `gitmoji list`.
