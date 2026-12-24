@@ -11,34 +11,18 @@ working with code in this repository.
 
 ## Overview
 
-This is a [**Home Manager**](https://github.com/nix-community/home-manager)
-configuration repository for a NixOS system. It manages user-level packages,
-dotfiles, and services declaratively as a flake.
+This repository provides reusable
+[Home Manager](https://github.com/nix-community/home-manager) modules for a
+NixOS system, a `lib.mkHome` builder for consumer flakes, and a standalone
+`homeConfigurations.default` for testing the shared modules.
 
-- `home.nix`: Imports the Home Manager modules in `modules/`, one per concern.
-- `files/`: Static configuration files used by those modules.
-- `docs/`: Longer, more detailed docs that do not directly fit elsewhere.
-- `private/` holds machine-local configuration tracked as placeholders whose
-  real values live only in the working tree.
+Usage and build commands are documented in [README.md](/README.md).
+
+The `private/` directory holds machine-local configuration tracked as
+placeholders whose real values live only in the working tree.
 
 Some directories have their own `AGENTS.md`, which AI agents are expected to
 load automatically into context when working in that directory.
-
-## Build & Apply Commands
-
-- Build-related commands:
-  - `nix flake update` to update pinned flake inputs.
-  - `hm-build` builds the home-manager config into `./result`
-    - A Fish abbreviation for the user.
-    - Use `home-manager build --flake .#abclop99` from inside the repo.
-    - Per-variant outputs are under `./result/specialisation/{specialization}/`.
-  - `hm-switch` builds and switches the current home system.
-    - A Fish abbreviation for the user.
-    - Use
-      `home-manager switch --flake .#abclop99 --specialisation (darkman get)`
-      from inside the repo.
-    - Selects a specialization with `darkman get`.
-      - Replace `(darkman get)` with the specialization (e.g. `light`, `dark`)
 
 ## Conventions
 
@@ -160,8 +144,8 @@ principles are defaults; a good enough reason can override them.
     detail.
   - **Shared facts:**
     - **Project summary:** Keep the brief project summary in both entry points.
-      Both need immediate orientation, and the summary is concise and stable,
-      so the copies are unlikely to drift.
+      Both need immediate orientation, and the summary is concise and stable, so
+      the copies are unlikely to drift.
     - **All other facts:** Designate one source as authoritative and link to it;
       keep duplicated surfaces minimal.
   - **Not here:** Prose tutorials, file listings, architectural essays, history,

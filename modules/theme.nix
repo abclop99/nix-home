@@ -330,7 +330,7 @@ in
         trap '${pkgs.libnotify}/bin/notify-send -u critical "theme switch failed" "dark mode"' ERR
         export PATH=${pkgs.nix}/bin:$PATH
         ${config.home.profileDirectory}/bin/home-manager switch \
-          --flake /home/abclop99/.config/home-manager#abclop99 \
+          --flake ${config.home.homeDirectory}/.config/home-manager/private#default \
           --specialisation dark
         ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true
@@ -340,7 +340,7 @@ in
         trap '${pkgs.libnotify}/bin/notify-send -u critical "theme switch failed" "light mode"' ERR
         export PATH=${pkgs.nix}/bin:$PATH
         ${config.home.profileDirectory}/bin/home-manager switch \
-          --flake /home/abclop99/.config/home-manager#abclop99 \
+          --flake ${config.home.homeDirectory}/.config/home-manager/private#default \
           --specialisation light
         ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
         ${pkgs.eww}/bin/eww reload || true

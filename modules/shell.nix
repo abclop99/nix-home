@@ -1,8 +1,8 @@
 { config, ... }:
 let
-  # Assumes this repo is always available at `~/.config/home-manager`.
-  # Changing automatically due to flake repo location is more complicated.
-  hmFlake = "${config.home.homeDirectory}/.config/home-manager#abclop99";
+  # The private flake owns the home configuration and consumes this flake as
+  # its reusable input.
+  hmFlake = "${config.home.homeDirectory}/.config/home-manager/private#default";
 in
 {
   config = {

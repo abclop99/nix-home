@@ -1,5 +1,5 @@
 {
-  description = "abclop99 home-manager configuration";
+  description = "Reusable Home Manager configuration modules";
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
@@ -43,21 +43,37 @@
       ...
     }:
     let
-      system = "x86_64-linux";
-      pkgs = import nixpkgs {
-        inherit system;
-        config = import ./nixpkgs-config.nix;
-        overlays = [ inputs.nur.overlays.default ];
-      };
+      mkPkgs =
+        system:
+        import nixpkgs {
+          inherit system;
+          config = import ./nixpkgs-config.nix;
+          overlays = [ inputs.nur.overlays.default ];
+        };
+
+      # Build a home configuration from the shared modules. Consumers provide
+      # extra modules for machine values/options while this function keeps
+      # nixpkgs config, overlays, catppuccin, and flake inputs in one place.
+      mkHome =
+        {
+          system ? "x86_64-linux",
+          modules ? [ ],
+        }:
+        home-manager.lib.homeManagerConfiguration {
+          pkgs = mkPkgs system;
+          extraSpecialArgs = { inherit inputs; };
+          modules = [
+            ./home.nix
+            "${catppuccin}/modules/home-manager"
+          ]
+          ++ modules;
+        };
     in
     {
-      homeConfigurations.abclop99 = home-manager.lib.homeManagerConfiguration {
-        inherit pkgs;
-        extraSpecialArgs = { inherit inputs; };
-        modules = [
-          ./home.nix
-          "${catppuccin}/modules/home-manager"
-        ];
+      lib = {
+        inherit mkHome;
       };
+
+      homeConfigurations.default = mkHome { };
     };
 }
