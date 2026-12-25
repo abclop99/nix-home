@@ -28,8 +28,32 @@ repository root to update pinned inputs.
 ## Consumer flakes
 
 Machine-specific configurations live in a separate flake that consumes this
-repository as a flake input and calls `lib.mkHome` with its own modules. Those
-modules must set the required options listed under [Quick usage](#quick-usage).
+repository as the `homeModules` input and calls `lib.mkHome` with its own host
+module. Real machine values and other non-secret private configuration belong in
+the consumer repository.
+
+A minimal consumer flake:
+
+```nix
+{
+  inputs.homeModules.url = "path:/path/to/public";
+
+  outputs =
+    { homeModules, ... }:
+    {
+      homeConfigurations.default = homeModules.lib.mkHome {
+        modules = [ ./default.nix ];
+      };
+    };
+}
+```
+
+`lib.mkHome` supplies this repository's pinned inputs, nixpkgs configuration,
+overlays, and catppuccin module, so the consumer only needs the `homeModules`
+input. Consumers that need their own `nixpkgs` or `home-manager` versions can
+declare those inputs and override the public flake's inputs via `follows`. The
+host module must set the required options listed under
+[Quick usage](#quick-usage).
 
 ## Documentation
 

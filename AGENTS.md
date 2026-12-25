@@ -3,12 +3,6 @@
 This file provides guidance to coding agents (Claude Code, OpenCode, etc.) when
 working with code in this repository.
 
-> [!warning] Documentation is WIP
->
-> The repo's documentation has not been updated to meet the new guidelines.
->
-> The old version of `AGENTS.md` is at `AGENTS.old.md`
-
 ## Overview
 
 This repository provides reusable
