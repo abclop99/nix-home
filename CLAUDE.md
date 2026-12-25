@@ -17,9 +17,3 @@ If the project sandbox is enabled (`.claude/settings.local.json`):
 - **Read-only bind mounts:** `.claude/{settings.json,skills,commands,agents}`
   are bind-mounted read-only inside the session. To modify them, stage changes
   in `$CLAUDE_TMPDIR` and copy them over from a shell.
-
-## Repository Protections
-
-- **Private files:** A pre-tool hook (`.claude/hooks/block-private.sh`)
-  restricts direct edits on `private/` configuration paths. Always ask the user
-  before attempting any changes to private files.

@@ -17,10 +17,8 @@ NixOS system, a `lib.mkHome` builder for consumer flakes, and a standalone
 `homeConfigurations.default` for testing the shared modules.
 
 Usage, required consumer options, and build commands are documented in
-[README.md](/README.md).
-
-The `private/` directory holds machine-local configuration tracked as
-placeholders whose real values live only in the working tree.
+[README.md](/README.md). Machine-specific configurations live in separate
+consumer flakes.
 
 Some directories have their own `AGENTS.md`, which AI agents are expected to
 load automatically into context when working in that directory.
