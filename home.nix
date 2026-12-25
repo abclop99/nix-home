@@ -66,19 +66,16 @@
 
       # `ForwardAgent` and `ForwardX11` are deliberately absent from
       # `settings."*"`: a wildcard would enable them for every host, and HM
-      # emits that block before `extraConfig`, so per-host entries in
-      # private/ssh/config could not override them.
+      # emits that block before `extraConfig`, so per-host entries supplied
+      # through `programs.ssh.extraConfig` could not override them.
       #   - ForwardAgent lets any connected server use your loaded keys to
       #     authenticate elsewhere.
       #   - ForwardX11 exposes your display to the remote server.
-      # Enable either per host in private/ssh/config.
+      # Enable either per host in `programs.ssh.extraConfig`.
       settings."*" = {
         Compression = true;
         ControlMaster = "auto";
       };
-
-      extraConfig =
-        if (builtins.pathExists ./private/ssh/config) then (builtins.readFile ./private/ssh/config) else "";
     };
 
     fonts.fontconfig.enable = true;

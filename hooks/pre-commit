@@ -9,7 +9,6 @@
 # placeholder (e.g., when the format changes).
 SKIP_WORKTREE_FILES=(
   private/location.nix
-  private/ssh/config
   private/rustdesk.nix
   private/hyprland.nix
 )
