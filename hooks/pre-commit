@@ -10,7 +10,6 @@
 SKIP_WORKTREE_FILES=(
   private/location.nix
   private/ssh/config
-  private/git.nix
   private/rustdesk.nix
   private/hyprland.nix
 )
