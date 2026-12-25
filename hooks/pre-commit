@@ -10,7 +10,6 @@
 SKIP_WORKTREE_FILES=(
   private/location.nix
   private/rustdesk.nix
-  private/hyprland.nix
 )
 for f in "${SKIP_WORKTREE_FILES[@]}"; do
   if ! git diff --cached --quiet HEAD -- "$f" 2>/dev/null; then

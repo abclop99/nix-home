@@ -6,11 +6,6 @@
   ...
 }:
 let
-  # Host-specific extra Hyprland binds live in a skip-worktree'd private file
-  # (empty-list placeholder in git, real binds on disk). See private/hyprland.nix
-  # and AGENTS.md. Empty on machines with no host-specific binds → no-op.
-  private = import ../private/hyprland.nix;
-
   # theme.palette carries the leading '#' that CSS wants; Hyprland's rgb()
   # takes bare hex. A malformed colour there is a silent config error, not a
   # build failure, so this conversion is done once rather than by hand.
@@ -62,6 +57,35 @@ let
       ]
       ++ lib.optional (opts != null) opts;
     };
+
+  # Typed arguments for mkBind, exposed through modules.hyprland.extraBinds.
+  bindType = lib.types.submodule {
+    options = {
+      mods = lib.mkOption {
+        type = lib.types.str;
+        default = "";
+        description = "Modifiers added after Super, separated by spaces.";
+      };
+      bare = lib.mkOption {
+        type = lib.types.bool;
+        default = false;
+        description = "Use `key` as-is without adding modifiers; `mods` is ignored.";
+      };
+      key = lib.mkOption {
+        type = lib.types.str;
+        description = "Key name, or the full key expression when `bare` is true.";
+      };
+      dsp = lib.mkOption {
+        type = lib.types.str;
+        description = "Raw Lua dispatcher expression.";
+      };
+      opts = lib.mkOption {
+        type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
+        default = null;
+        description = "Optional arguments passed to the binding.";
+      };
+    };
+  };
 
   # GSettings schema dirs to hand the session; see the GSETTINGS_SCHEMA_DIR env
   # entry below for why. nixpkgs installs these under share/gsettings-schemas/
@@ -123,6 +147,12 @@ in
     type = lib.types.bool;
     default = true;
     description = "Enable Hyprland configuration.";
+  };
+
+  options.modules.hyprland.extraBinds = lib.mkOption {
+    type = lib.types.listOf bindType;
+    default = [ ];
+    description = "Additional Hyprland key bindings.";
   };
 
   config = lib.mkIf config.modules.hyprland.enable {
@@ -784,7 +814,7 @@ in
             ) 10
           )
         )
-        ++ map mkBind private.extraBinds;
+        ++ map mkBind config.modules.hyprland.extraBinds;
 
         # Window rules
         window_rule = [
