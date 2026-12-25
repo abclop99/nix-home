@@ -8,7 +8,6 @@
 # commit. Bypass with `--no-verify` if you really mean to update the
 # placeholder (e.g., when the format changes).
 SKIP_WORKTREE_FILES=(
-  private/location.nix
   private/rustdesk.nix
 )
 for f in "${SKIP_WORKTREE_FILES[@]}"; do

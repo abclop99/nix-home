@@ -6,4 +6,8 @@
 
   modules.flake.path = "/home/user/.config/home-manager/private";
   modules.flake.output = "default";
+
+  services.darkman.settings = {
+    usegeoclue = true;
+  };
 }

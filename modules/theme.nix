@@ -79,12 +79,6 @@ let
   # same names at 16x16/apps.
   iconName = if isLight then "Papirus-Light" else "Papirus-Dark";
 
-  # Darkman location source: manual coordinates from private/location.nix when
-  # both are set, otherwise geoclue. An unpopulated file (null coordinates) is
-  # a valid state and selects geoclue.
-  location = import ../private/location.nix;
-  manualLocation = (location.latitude or null) != null && (location.longitude or null) != null;
-
   flakeRef = "${config.modules.flake.path}#${config.modules.flake.output}";
 
   # Include optional module commands in theme switches only while those modules
@@ -327,20 +321,9 @@ in
 
       services.darkman = {
         enable = true;
-        # Manual coordinates win when both are set; otherwise geoclue resolves
-        # the location. Passing lat/lng alongside usegeoclue would let geoclue
-        # supersede them once it resolves.
-        settings =
-          if manualLocation then
-            {
-              usegeoclue = false;
-              lat = location.latitude;
-              lng = location.longitude;
-            }
-          else
-            {
-              usegeoclue = true;
-            };
+        # Location is consumer-owned via native `services.darkman.settings`;
+        # leaving it unset generates no config file.
+
         # gsettings broadcast is omitted: org.gnome.desktop.interface schema
         # isn't registered on this system (no gnome-settings-daemon). HM's
         # activation phase writes the color-scheme directly to dconf, which
