@@ -6,34 +6,49 @@
 }:
 
 let
-  # Server coordinates live in a skip-worktree'd private file (placeholder in
-  # git, real values on disk). See private/rustdesk.nix and AGENTS.md.
-  priv = import ../private/rustdesk.nix;
+  cfg = config.modules.rustdesk;
 
   # RustDesk stores server + auth options in RustDesk2.toml. api-server is
   # omitted: the OSS server doesn't need it, and a literal empty '' would
   # collide with Nix's '' string-escape inside this multiline string.
   rustdesk2Toml = pkgs.writeText "RustDesk2.toml" ''
     [options]
-    custom-rendezvous-server = '${priv.rendezvousServer}'
-    relay-server = '${priv.relayServer}'
-    key = '${priv.key}'
+    custom-rendezvous-server = '${cfg.rendezvousServer}'
+    relay-server = '${cfg.relayServer}'
+    key = '${cfg.key}'
     verification-method = 'use-permanent-password'
     approve-mode = 'password'
   '';
 in
 {
-  options.modules.rustdesk.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = "Enable RustDesk configuration.";
+  options.modules.rustdesk = {
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable RustDesk configuration. Requires `rendezvousServer` to be non-empty.";
+    };
+    rendezvousServer = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Hostname of the self-hosted RustDesk rendezvous server.";
+    };
+    relayServer = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Hostname of the self-hosted RustDesk relay server.";
+    };
+    key = lib.mkOption {
+      type = lib.types.str;
+      default = "";
+      description = "Base64 contents of the self-hosted server's `id_ed25519.pub`.";
+    };
   };
 
   # Stay completely inert unless enabled and real server values exist: a blank
   # custom-rendezvous-server would make RustDesk silently fall back to its PUBLIC
   # servers. The rustdesk-flutter *package* is listed in packages.nix; only the
   # config + autostart are gated here.
-  config = lib.mkIf (config.modules.rustdesk.enable && priv.rendezvousServer != "") {
+  config = lib.mkIf (cfg.enable && cfg.rendezvousServer != "") {
     # Point the client at the self-hosted server and enable unattended (password)
     # access. RustDesk rewrites RustDesk2.toml at runtime, so it must be a MUTABLE
     # copy — a read-only /nix/store symlink breaks RustDesk's writes. Install it
