@@ -259,68 +259,6 @@ in
           }
         ];
 
-        monitor = [
-          # Laptop display
-          {
-            output = "eDP-1"; # 1920 / 1.2 = 1600
-            mode = "preferred";
-            position = "0x0";
-            scale = "1.2";
-          }
-          {
-            output = "desc:LG Electronics LG FHD 0x01010101";
-            mode = "preferred";
-            position = "1600x-360";
-            scale = "1.0";
-          }
-          # Xiaomi Mi Monitor, on the mini-DisplayPort. 3840 / 1.5 = 2560 and
-          # 2160 / 1.5 = 1440, so the logical size is the same 2560x1440 this
-          # ran at before — only the pixel density changes. y = 900 - 1440 =
-          # -540 bottom-aligns it with the laptop (eDP-1 is 1920x1080 at scale
-          # 1.2 -> 1600x900 logical, at 0x0).
-          #
-          # The mode is spelled out rather than left as `preferred` for
-          # explicitness, not because the two differ here: a scale of 1.5
-          # only means something against a known 3840x2160, and on this
-          # connector both forms pick the same mode. (AGENTS.md covers how
-          # to check which mode an EDID prefers, and what actually makes
-          # the obvious way work.)
-          #
-          # This rule is keyed by `desc:`, so it follows the monitor onto
-          # ANY connector — but the mode is now the port-dependent half,
-          # and that is a real loss against the 2560x1440@59.95 it
-          # replaced, which both connectors offered. The dump from the
-          # previous one (DP-4) had no 4K@60 at all, and Hyprland matches
-          # nearest with resolution ranked above refresh, so there this
-          # would settle on 4K@29.97 rather than fall back to 1440p@60 —
-          # silently, because a mode miss raises no config error and the
-          # DEBUG line that would say so is suppressed by the default
-          # `debug:disable_logs`. The blast radius is refresh, NOT layout:
-          # 3840/1.5 is still 2560, so the logical size and the -540
-          # alignment above both survive and all you lose is 60 Hz.
-          # Re-check the mode if it ever moves ports.
-          #
-          # Deliberately NOT asserted: why the two connectors advertised
-          # different modes. It is not a plain link ceiling — a narrower
-          # link can only prune, yet DP-4 offered 4K@25 and 4K@23.98 that
-          # DP-3 does not, so the lists are not nested and the sink's own
-          # EDID must have differed. Which physical socket DP-4 is was
-          # never determined either.
-          {
-            output = "desc:Xiaomi Corporation Mi Monitor 6732000000074";
-            mode = "3840x2160@60";
-            position = "1600x-540";
-            scale = "1.5";
-          }
-          # Default, any random monitor connected. Automatically placed to the right
-          {
-            output = "";
-            mode = "preferred";
-            position = "auto";
-            scale = 1;
-          }
-        ];
-
         # Nested options are one hl.config({ ... }) table. The dotted hyprlang
         # keys become real nesting: col.active_border is a gradient table.
         config = {
@@ -409,11 +347,6 @@ in
 
           # Input config
           input = {
-            # Keyboard layout
-            kb_layout = "us,apl";
-            kb_variant = "norman,";
-            kb_options = "eurosign:e, caps:escape, grp:switch";
-
             # Enable numlock by default
             numlock_by_default = true;
 
