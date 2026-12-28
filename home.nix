@@ -1,4 +1,9 @@
-{ pkgs, inputs, ... }:
+{
+  pkgs,
+  inputs,
+  lib,
+  ...
+}:
 {
   imports = [
     ./modules/packages.nix
@@ -6,7 +11,6 @@
     ./modules/editor.nix
     ./modules/terminal.nix
     ./modules/git.nix
-    ./modules/gpg.nix
     ./modules/services.nix
     ./modules/flake.nix
     ./modules/hyprland.nix
@@ -59,6 +63,8 @@
     home.sessionVariables = {
       EDITOR = "hx";
     };
+
+    programs.gpg.enable = lib.mkDefault true;
 
     programs.ssh = {
       enable = true;
