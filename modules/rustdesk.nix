@@ -46,9 +46,10 @@ in
 
   # Stay completely inert unless enabled and real server values exist: a blank
   # custom-rendezvous-server would make RustDesk silently fall back to its PUBLIC
-  # servers. The rustdesk-flutter *package* is listed in packages.nix; only the
-  # config + autostart are gated here.
+  # servers. The package, config, and autostart are all gated here.
   config = lib.mkIf (cfg.enable && cfg.rendezvousServer != "") {
+    home.packages = [ pkgs.rustdesk-flutter ];
+
     # Point the client at the self-hosted server and enable unattended (password)
     # access. RustDesk rewrites RustDesk2.toml at runtime, so it must be a MUTABLE
     # copy — a read-only /nix/store symlink breaks RustDesk's writes. Install it
@@ -86,7 +87,7 @@ in
     #     auto-spawns it, so this one unit yields both the server and the tray.
     # It blocks in the foreground → Type=simple (default) tracks it; the --tray child
     # shares the cgroup and is cleaned up on stop. Open the full GUI on demand with
-    # `rustdesk` (still on PATH via packages.nix) or the tray's "Open" item.
+    # `rustdesk` or the tray's "Open" item.
     # Mirrors the hyprpolkitagent user service in modules/hyprland.nix.
     systemd.user.services.rustdesk = {
       Unit = {

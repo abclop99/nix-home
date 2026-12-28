@@ -177,6 +177,13 @@ in
       # brightnessctl # Brightness control
       newBrightnessctl # New brightnessctl from GitHub
       hyprscratch # Yakuake-like terminal pad; config in hypr/hyprscratch.conf
+      # On PATH for manual use -- `hyprshade on blue-light-filter`, `off`,
+      # `toggle`, `current`, `ls`. The reload hook and
+      # systemd.user.services.hyprshade use the absolute store path.
+      #
+      # Use nixpkgs' build rather than upstream's flake so the CLI and service
+      # share one derivation wrapped with this nixpkgs' Hyprland.
+      hyprshade
     ];
 
     # Hyprland itself

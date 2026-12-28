@@ -1,4 +1,5 @@
 {
+  config,
   pkgs,
   inputs,
   lib,
@@ -65,6 +66,7 @@
     };
 
     programs.gpg.enable = lib.mkDefault true;
+    home.packages = lib.mkIf config.programs.gpg.enable [ pkgs.pinentry-all ];
 
     programs.ssh = {
       enable = true;

@@ -26,6 +26,8 @@
       enableGitIntegration = true;
     };
 
+    home.packages = [ pkgs.gitmoji-cli ];
+
     xdg.configFile."gitmoji-nodejs/config.json".text = (
       builtins.toJSON {
         autoAdd = false;
