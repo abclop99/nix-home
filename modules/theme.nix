@@ -150,9 +150,6 @@ in
         zellij.enable = true;
         zathura.enable = true;
         mpv.enable = true;
-        # thunderbird absent: the program is no longer enabled (services.nix),
-        # and its port applies through a Thunderbird profile rather than a plain
-        # config file, so it is the one that would need re-checking per flavour.
         # catppuccin.hyprland stays disabled: window borders and the rest of this
         # config read theme.palette directly (settings.general.col), so its
         # colors block would be unused. It could be turned on now that configType

@@ -56,7 +56,10 @@ let
     keepassxc
     mesa-demos
     prismlauncher
-    modrinth-app # Minecraft launcher; bundles jdk8/17/21/25 — see AGENTS.md quirk
+    # Minecraft launcher; bundles jdk8/17/21/25.
+    # In Java settings use "Detect" (not "Install recommended"); re-Detect if
+    # the bundled JDK store path changes after garbage collection.
+    modrinth-app
     calibre
     mpc
     qmk

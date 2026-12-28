@@ -101,7 +101,7 @@ in
       # "(image_picker) Remove legacy code, fixing random sorting",
       # "(image_picker) Fix queue handling when there are few images",
       # "(nvidia) Resolve EGL driver bugs" and "(config) Respect default
-      # recursive value". Same shape as claude-code in modules/packages.nix.
+      # recursive value".
       package = pkgs-unstable.wpaperd;
 
       # `default` is the base for every display, so no monitor is named
