@@ -18,8 +18,10 @@
   programs.bat.enable = true;
 
   modules.desktop.groups.default.enable = true;
+  modules.desktop.groups.gaming.enable = true;
 
   modules.ai.opencode-desktop.enable = true;
+  programs.calibre.enable = true;
   programs.librewolf.enable = true;
   programs.vscode.enable = true;
 

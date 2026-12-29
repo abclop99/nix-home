@@ -7,7 +7,6 @@
 }:
 {
   imports = [
-    ./modules/packages.nix
     ./modules/fonts.nix
     ./modules/cli/groups.nix
     ./modules/cli/shell.nix
@@ -19,8 +18,11 @@
     ./modules/git.nix
     ./modules/services.nix
     ./modules/flake.nix
+    ./modules/desktop/apps.nix
+    ./modules/desktop/gaming.nix
     ./modules/desktop/groups.nix
     ./modules/desktop/hyprland.nix
+    ./modules/desktop/keepassxc.nix
     ./modules/desktop/launcher.nix
     ./modules/desktop/rustdesk.nix
     ./modules/desktop/firefox.nix

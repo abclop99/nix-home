@@ -11,7 +11,12 @@
     groups.default.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Enable default desktop modules: Hyprland, launcher, wallpaper, Firefox, and OpenCode Desktop.";
+      description = "Enable default desktop modules and applications: Hyprland, launcher, wallpaper, Firefox, OpenCode Desktop, KeePassXC, Zathura, mpv, feh, pavucontrol, mesa-demos, and wl-clipboard.";
+    };
+    groups.gaming.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable gaming applications: PrismLauncher, Modrinth App, and AntiMicroX.";
     };
   };
 
@@ -25,6 +30,19 @@
       modules.wallpaper.enable = lib.mkDefault true;
       programs.firefox.enable = lib.mkDefault true;
       modules.ai.opencode-desktop.enable = lib.mkDefault true;
+      programs.keepassxc.enable = lib.mkDefault true;
+      programs.zathura.enable = lib.mkDefault true;
+      programs.mpv.enable = lib.mkDefault true;
+      programs.feh.enable = lib.mkDefault true;
+      modules.pavucontrol.enable = lib.mkDefault true;
+      modules.mesa-demos.enable = lib.mkDefault true;
+      modules.wl-clipboard.enable = lib.mkDefault true;
+    })
+    (lib.mkIf config.modules.desktop.groups.gaming.enable {
+      programs.prismlauncher.enable = lib.mkDefault true;
+      modules.modrinth-app.enable = lib.mkDefault true;
+      modules.antimicrox.enable = lib.mkDefault true;
+      modules.antimicrox.autostart = lib.mkDefault true;
     })
   ];
 }

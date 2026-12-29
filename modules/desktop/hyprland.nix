@@ -1018,59 +1018,6 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # This also fixes a fresh-login bug: the old exec line pointed at
-    # ${pkgs.keepassxc}/bin/keepassc, which the package does not ship, so
-    # nothing started KeePassXC after a login.
-    systemd.user.services.keepassxc = {
-      Unit = {
-        Description = "KeePassXC";
-        PartOf = [
-          "graphical-session.target"
-          "eww-daemon.service"
-        ];
-        After = [
-          "graphical-session.target"
-          "eww-daemon.service"
-          "eww-bars.service"
-        ];
-        ConditionEnvironment = "WAYLAND_DISPLAY";
-        StartLimitIntervalSec = 0;
-      };
-      Service = {
-        ExecStartPre = "-${pkgs.procps}/bin/pkill -f /bin/keepassxc";
-        ExecStart = "${pkgs.keepassxc}/bin/keepassxc";
-        Restart = "on-failure";
-        RestartSec = 5;
-        Slice = "session.slice";
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
-
-    systemd.user.services.antimicrox = {
-      Unit = {
-        Description = "AntiMicroX";
-        PartOf = [
-          "graphical-session.target"
-          "eww-daemon.service"
-        ];
-        After = [
-          "graphical-session.target"
-          "eww-daemon.service"
-          "eww-bars.service"
-        ];
-        ConditionEnvironment = "WAYLAND_DISPLAY";
-        StartLimitIntervalSec = 0;
-      };
-      Service = {
-        ExecStartPre = "-${pkgs.procps}/bin/pkill -f /bin/antimicrox";
-        ExecStart = "${pkgs.antimicrox}/bin/antimicrox --tray";
-        Restart = "on-failure";
-        RestartSec = 5;
-        Slice = "session.slice";
-      };
-      Install.WantedBy = [ "graphical-session.target" ];
-    };
-
     # Blueman's applet, using the HM module so the package and unit come from
     # one place. systemdTargets feeds PartOf/After/WantedBy together, which is
     # why eww-daemon is in the list: the applet must not outlive the tray host.

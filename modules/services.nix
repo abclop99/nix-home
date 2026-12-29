@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 {
   options.modules.services.enable = lib.mkOption {
     type = lib.types.bool;
@@ -19,6 +19,8 @@
     services.mpd = {
       enable = lib.mkDefault true;
     };
+
+    home.packages = lib.mkIf config.services.mpd.enable [ pkgs.mpc ];
 
     services.udiskie.enable = lib.mkDefault true;
 
