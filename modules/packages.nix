@@ -6,15 +6,6 @@
 }:
 
 let
-  fonts = with pkgs; [
-    nerd-fonts.fira-code
-    nerd-fonts.victor-mono
-    nerd-fonts.symbols-only
-    cm_unicode
-    atkinson-hyperlegible
-    libertinus
-  ];
-
   cliTools = with pkgs; [
     uutils-coreutils-noprefix
     ripgrep
@@ -76,7 +67,7 @@ in
   };
 
   config = lib.mkIf config.modules.packages.enable {
-    home.packages = fonts ++ cliTools ++ apps ++ gaming ++ mediaTools;
+    home.packages = cliTools ++ apps ++ gaming ++ mediaTools;
 
     # HM-managed so Catppuccin can theme them (see catppuccin.* in modules/theme.nix).
     programs.zellij = {

@@ -8,6 +8,7 @@
 {
   imports = [
     ./modules/packages.nix
+    ./modules/fonts.nix
     ./modules/cli/shell.nix
     ./modules/cli/editor.nix
     ./modules/cli/terminal.nix
@@ -85,9 +86,6 @@
         ControlMaster = "auto";
       };
     };
-
-    fonts.fontconfig.enable = true;
-    xdg.configFile."fontconfig/fonts.conf".source = ./files/fontconfig/fonts.conf;
 
     nixpkgs.config = import ./nixpkgs-config.nix;
 
