@@ -31,7 +31,8 @@ load automatically into context when working in that directory.
 - Formatting:
   - Markdown: Use `prettier` with `--prose-wrap always`.
   - Nix: Use `nixfmt`.
-  - See the `editor.nix` module and `hx --health [language]` for other languages
+  - See the `modules/cli/editor.nix` module and `hx --health [language]` for
+    other languages
   - Prefer using `--` over em dashes (`—`).
 - Prefer Fish-compatible commands for the user unless the user is in a
   `nix shell` (which uses `bash` by default).

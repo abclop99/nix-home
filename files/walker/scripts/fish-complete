@@ -32,8 +32,9 @@ MAX_LINE = 4096
 def complete(line):
     """Run fish's completion for one whole line.
 
-    `fish` is resolved through PATH: the wrapper in modules/launcher.nix pins it
-    with `runtimeInputs`, and running this file by hand uses the caller's fish.
+    `fish` is resolved through PATH: the wrapper in
+    modules/desktop/launcher.nix pins it with `runtimeInputs`, and running this
+    file by hand uses the caller's fish.
 
     --no-config is NOT passed on purpose: it empties fish_complete_path, which
     drops every completion from share/fish/vendor_completions.d and leaves only

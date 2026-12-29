@@ -12,7 +12,7 @@
 let
   pkgs-unstable = import inputs.nixpkgs-unstable {
     inherit (pkgs.stdenv.hostPlatform) system;
-    config = import ../nixpkgs-config.nix;
+    config = import ../../nixpkgs-config.nix;
   };
 
   baseUrl = "https://hypr.land/imgs/blog/contestWinners";

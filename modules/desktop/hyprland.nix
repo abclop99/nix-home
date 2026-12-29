@@ -115,11 +115,11 @@ let
         ];
       }
       ''
-        		cp -r ${../files/eww/scripts} $out
-        		chmod -R u+w $out
-        		chmod +x $out/*
-        		patchShebangs $out
-        	'';
+        cp -r ${../../files/eww/scripts} $out
+        chmod -R u+w $out
+        chmod +x $out/*
+        patchShebangs $out
+      '';
 
   # Brightnessctl has not had a release since 2020. There are
   # some nice new features on `master`.
@@ -203,7 +203,7 @@ in
         # "lua", which has no `$var` indirection). The bar is not here: it runs
         # as the eww-daemon and eww-bars user units below. When the launcher
         # module is enabled, $menu is walker, resolved through
-        # modules/launcher.nix's service package so the bind and the resident
+        # modules/desktop/launcher.nix's service package so the bind and the resident
         # service are the same build.
         terminal = {
           _var = "${pkgs.kitty}/bin/kitty";
@@ -251,7 +251,7 @@ in
           # gsettings-desktop-schemas — and a missing schema is a fatal
           # g_error(), so GTK3's in-process file chooser aborts the whole
           # app rather than degrading. That is what crashed Firefox on every
-          # download; see modules/firefox.nix. Apps wrapped by wrapGAppsHook
+          # download; see modules/desktop/firefox.nix. Apps wrapped by wrapGAppsHook
           # (chromium, xdg-desktop-portal-gtk) carry their own copies and were
           # never affected, which is what made this look Firefox-specific.
           #
@@ -1279,14 +1279,14 @@ in
     };
 
     xdg.configFile = {
-      "eww/bar.yuck".source = ../files/eww/bar.yuck;
-      "eww/clock.yuck".source = ../files/eww/clock.yuck;
-      "eww/controls.yuck".source = ../files/eww/controls.yuck;
-      "eww/eww.yuck".source = ../files/eww/eww.yuck;
-      "eww/hyprland.yuck".source = ../files/eww/hyprland.yuck;
-      "eww/system.yuck".source = ../files/eww/system.yuck;
+      "eww/bar.yuck".source = ../../files/eww/bar.yuck;
+      "eww/clock.yuck".source = ../../files/eww/clock.yuck;
+      "eww/controls.yuck".source = ../../files/eww/controls.yuck;
+      "eww/eww.yuck".source = ../../files/eww/eww.yuck;
+      "eww/hyprland.yuck".source = ../../files/eww/hyprland.yuck;
+      "eww/system.yuck".source = ../../files/eww/system.yuck;
       "eww/scripts".source = ewwScripts;
-      "eww/eww.scss".text = import ../files/eww/eww.scss.nix { inherit (config.theme) palette; };
+      "eww/eww.scss".text = import ../../files/eww/eww.scss.nix { inherit (config.theme) palette; };
     };
 
     # Lock screen program
@@ -1429,7 +1429,7 @@ in
     # Otherwise, it will not unlock
     # security.pam.services.swaylock = {};
     ## Swaylock blue filter files
-    xdg.configFile."swaylock/effect-blue-filter".source = ../files/swaylock/effect-blue-filter;
+    xdg.configFile."swaylock/effect-blue-filter".source = ../../files/swaylock/effect-blue-filter;
 
     # Swayidle
     services.hypridle =

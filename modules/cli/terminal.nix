@@ -36,7 +36,7 @@
         # Frappe it slightly helped, since darkening a dark background raises
         # contrast -- but not enough to justify keeping the variants apart.)
         # Hyprland applies "match:fullscreen 0, opacity 0.95"
-        # (modules/hyprland.nix), so non-fullscreen windows keep the
+        # (modules/desktop/hyprland.nix), so non-fullscreen windows keep the
         # translucent look regardless.
         background_opacity = "1.0";
 

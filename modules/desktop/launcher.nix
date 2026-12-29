@@ -20,13 +20,13 @@ let
     name = "fish-complete";
     runtimeInputs = [ pkgs.fish ];
     text = ''
-      exec ${pkgs.python3}/bin/python3 ${./../files/walker/scripts/fish-complete} "$@"
+      exec ${pkgs.python3}/bin/python3 ${../../files/walker/scripts/fish-complete} "$@"
     '';
   };
 
   # Build-time substitution keeps commands.lua readable rather than generated.
   commandMenu = pkgs.runCommand "elephant-commands-menu" { } ''
-    cp ${./../files/elephant/menus/commands.lua} $out
+    cp ${../../files/elephant/menus/commands.lua} $out
     substituteInPlace $out \
       --replace-fail '@helper@' "${fishComplete}/bin/fish-complete" \
       --replace-fail '@fish@' "${lib.getExe' pkgs.fish "fish"}" \
@@ -140,7 +140,7 @@ in
           @define-color error_fg_color ${config.theme.palette.base};
 
         ''
-        + builtins.readFile ../files/walker/style.css;
+        + builtins.readFile ../../files/walker/style.css;
       };
     };
 

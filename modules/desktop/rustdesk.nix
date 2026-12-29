@@ -88,7 +88,7 @@ in
     # It blocks in the foreground → Type=simple (default) tracks it; the --tray child
     # shares the cgroup and is cleaned up on stop. Open the full GUI on demand with
     # `rustdesk` or the tray's "Open" item.
-    # Mirrors the hyprpolkitagent user service in modules/hyprland.nix.
+    # Mirrors the hyprpolkitagent user service in modules/desktop/hyprland.nix.
     systemd.user.services.rustdesk = {
       Unit = {
         Description = "RustDesk unattended server (headless)";

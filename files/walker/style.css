@@ -1,7 +1,8 @@
 /* Walker's built-in theme's rules, minus its palette. Prepend the palette in
-   modules/launcher.nix: a theme's style.css REPLACES the built-in stylesheet
-   rather than being merged with it, so a file that only defines @define-color
-   names paints nothing and the layer-shell surface stays transparent. */
+   modules/desktop/launcher.nix: a theme's style.css REPLACES the built-in
+   stylesheet rather than being merged with it, so a file that only defines
+   @define-color names paints nothing and the layer-shell surface stays
+   transparent. */
 
 * {
   all: unset;
