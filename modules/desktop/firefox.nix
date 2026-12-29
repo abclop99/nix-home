@@ -159,7 +159,7 @@
         ];
 
         search = {
-          default = "ecosia";
+          default = "duckduckgo";
           privateDefault = "duckduckgo";
           force = true;
 
