@@ -16,7 +16,6 @@
   config = lib.mkIf config.modules.fonts.enable {
     home.packages = with pkgs; [
       nerd-fonts.fira-code
-      nerd-fonts.victor-mono
       nerd-fonts.symbols-only
       cm_unicode
       # For apps outside Home Manager; nothing here references these two.
