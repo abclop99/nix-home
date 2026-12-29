@@ -13,6 +13,11 @@
       default = false;
       description = "Enable default CLI modules: shell, terminal, and editor.";
     };
+    groups.media-tools.enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable yt-dlp, exiftool, atomicparsley, and vorbis-tools.";
+    };
   };
 
   config = lib.mkMerge [
@@ -23,6 +28,12 @@
       modules.shell.enable = lib.mkDefault true;
       modules.terminal.enable = lib.mkDefault true;
       modules.editor.enable = lib.mkDefault true;
+    })
+    (lib.mkIf config.modules.cli.groups.media-tools.enable {
+      programs.yt-dlp.enable = lib.mkDefault true;
+      modules.exiftool.enable = lib.mkDefault true;
+      modules.atomicparsley.enable = lib.mkDefault true;
+      modules.vorbis-tools.enable = lib.mkDefault true;
     })
   ];
 }

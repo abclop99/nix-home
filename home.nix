@@ -13,6 +13,9 @@
     ./modules/cli/shell.nix
     ./modules/cli/editor.nix
     ./modules/cli/terminal.nix
+    ./modules/cli/tools.nix
+    ./modules/cli/media-tools.nix
+    ./modules/cli/zellij.nix
     ./modules/git.nix
     ./modules/services.nix
     ./modules/flake.nix

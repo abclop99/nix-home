@@ -1,4 +1,4 @@
-{ config, lib, ... }:
+{ config, lib, pkgs, ... }:
 let
   # The consumer flake owns the home configuration and consumes this flake as
   # its reusable input.
@@ -13,31 +13,40 @@ in
   };
 
   config = lib.mkIf config.modules.shell.enable {
+    home.packages = [ pkgs.eza ];
+
+    # nix-index adds the package and shell hooks; the file database still has to
+    # be generated with `nix-index` or supplied by a nix-index-database source.
+    programs.nix-index = {
+      enable = lib.mkDefault true;
+      enableFishIntegration = lib.mkDefault true;
+      enableBashIntegration = lib.mkDefault true;
+    };
+
     programs.fish = {
       enable = true;
       shellAliases = {
         eza = "eza --icons=auto --color-scale=all --group --smart-group --header";
       };
-      shellAbbrs = {
-        ls = "eza";
-        ll = "eza -l";
-        la = "eza -a";
-        laa = "eza -aa";
-        lla = "eza -laa";
-        llaa = "eza -laa";
+      shellAbbrs =
+        {
+          ls = "eza";
+          ll = "eza -l";
+          la = "eza -a";
+          laa = "eza -aa";
+          lla = "eza -laa";
+          llaa = "eza -laa";
 
-        tree = "eza --tree";
+          tree = "eza --tree";
 
-        ga = "git annex";
+          icat = "kitten icat";
 
-        icat = "kitten icat";
-
-        youtube-download = "yt-dlp -x -f 'bestaudio[ext=m4a]' --add-metadata --embed-thumbnail --sponsorblock-remove music_offtopic";
-
-        hm-switch = "home-manager switch --flake ${hmFlake}${hmSwitchSpecialisation}";
-        hm-build = "home-manager build --flake ${hmFlake}";
-
-      };
+          hm-switch = "home-manager switch --flake ${hmFlake}${hmSwitchSpecialisation}";
+          hm-build = "home-manager build --flake ${hmFlake}";
+        }
+        // lib.optionalAttrs config.modules.cli.groups.media-tools.enable {
+          youtube-download = "yt-dlp -x -f 'bestaudio[ext=m4a]' --add-metadata --embed-thumbnail --sponsorblock-remove music_offtopic";
+        };
     };
 
     # Hand-written completions for tools that ship none. These serve both the

@@ -97,15 +97,17 @@ let
         pkgs.gtk3
       ];
 
-  # eww's scripts with their interpreters resolved to store paths. The sources
-  # are not executable and every call site names an interpreter, so this sets
-  # the exec bit too; get-brightness is then invoked as ./scripts/get-brightness
-  # and needs no python3 on PATH. The bash call sites are unaffected either way,
-  # since `bash foo` ignores foo's shebang.
+  # eww's scripts with their interpreters and ripgrep resolved to store paths.
+  # get-sound-info's `@rg@` placeholder is substituted below so the bar does not
+  # rely on ripgrep being on PATH. The sources are not executable and every call
+  # site names an interpreter, so this sets the exec bit too; get-brightness is
+  # then invoked as ./scripts/get-brightness and needs no python3 on PATH. The
+  # bash call sites are unaffected either way, since `bash foo` ignores foo's
+  # shebang.
   #
-  # This output's hash moves whenever python3 or bash does, so a nixpkgs bump
-  # now also fires eww-bars' X-Restart-Triggers. Harmless, but it shows up in
-  # the journal.
+  # This output's hash moves whenever python3, bash, or ripgrep does, so a
+  # nixpkgs bump now also fires eww-bars' X-Restart-Triggers. Harmless, but it
+  # shows up in the journal.
   ewwScripts =
     pkgs.runCommand "eww-scripts"
       {
@@ -119,6 +121,8 @@ let
         chmod -R u+w $out
         chmod +x $out/*
         patchShebangs $out
+        substituteInPlace $out/get-sound-info \
+          --replace-fail '@rg@' "${pkgs.ripgrep}/bin/rg"
       '';
 
   # Brightnessctl has not had a release since 2020. There are
@@ -163,13 +167,10 @@ in
       grimblast # Screenshot tool for hyprland
 
       # Tools reached for at runtime by bare name. NOT the full inventory of
-      # what eww's scripts need: get-sound-info also uses rg, which works
-      # only because ripgrep sits in cliTools (modules/packages.nix). Nor is
-      # everything here a script dependency -- brightnessctl is called from
-      # controls.yuck's :onchange. Interpreters are not here either:
-      # ewwScripts bakes those into each script's shebang, so nothing
-      # resolves python3 from PATH -- even though modules/packages.nix does
-      # put it there, for an unrelated reason.
+      # what eww's scripts need: get-sound-info's ripgrep path and script
+      # interpreters are pinned in ewwScripts, so they do not resolve from PATH.
+      # Nor is everything here a script dependency -- brightnessctl is called
+      # from controls.yuck's :onchange.
       jaq
       socat
       pamixer # Volume info and control
@@ -1143,9 +1144,9 @@ in
     # pinning PATH would mean enumerating every one and keeping that list in
     # sync, silently breaking a widget as soon as one is added. The runtime
     # tools group in home.packages is not that inventory either, and says so.
-    # Interpreters are the exception and are pinned, in ewwScripts: one per
-    # script, resolved automatically, so there is no list to keep in sync and
-    # python3 need not be on PATH at all.
+    # Interpreters (one per script) and ripgrep are the exceptions and are
+    # pinned in ewwScripts, so there is no list to keep in sync and neither
+    # python3 nor ripgrep needs to be on PATH.
     systemd.user.services.eww-daemon = {
       Unit = {
         Description = "eww widget daemon";

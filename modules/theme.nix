@@ -221,7 +221,9 @@ in
       # The cost is fewer distinct hues than a bespoke truecolour theme. A
       # contrast audit found that trade favourable on fish: syntax elements on
       # the command line clear AA.
-      programs.bat.config.theme = "base16";
+      programs.bat.config = lib.optionalAttrs config.programs.bat.enable {
+        theme = "base16";
+      };
 
       # Whichever two ANSI grey slots hug the background move one step along the
       # ramp, away from it.
