@@ -8,7 +8,7 @@ in
 {
   options.modules.shell.enable = lib.mkOption {
     type = lib.types.bool;
-    default = true;
+    default = false;
     description = "Enable shared shell configuration.";
   };
 

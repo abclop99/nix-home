@@ -7,7 +7,7 @@
 {
   options.modules.editor.enable = lib.mkOption {
     type = lib.types.bool;
-    default = true;
+    default = false;
     description = "Enable editor configuration.";
   };
 

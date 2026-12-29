@@ -9,6 +9,7 @@
   imports = [
     ./modules/packages.nix
     ./modules/fonts.nix
+    ./modules/cli/groups.nix
     ./modules/cli/shell.nix
     ./modules/cli/editor.nix
     ./modules/cli/terminal.nix
