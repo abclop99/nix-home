@@ -17,6 +17,12 @@
   programs.zellij.enable = true;
   programs.bat.enable = true;
 
+  modules.desktop.groups.default.enable = true;
+
+  modules.ai.opencode-desktop.enable = true;
+  programs.librewolf.enable = true;
+  programs.vscode.enable = true;
+
   services.darkman.settings = {
     usegeoclue = true;
   };

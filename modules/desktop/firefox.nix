@@ -6,16 +6,9 @@
 }:
 
 {
-  options.modules.firefox.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Enable Firefox configuration.";
-  };
-
-  config = lib.mkIf config.modules.firefox.enable {
+  config = lib.mkIf config.programs.firefox.enable {
     # Firefox
     programs.firefox = {
-      enable = true;
       # 26.05 moved configPath to XDG; pin the pre-26.05 path to keep the existing profile.
       configPath = ".mozilla/firefox";
 

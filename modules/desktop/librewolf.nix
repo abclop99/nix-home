@@ -5,16 +5,8 @@
 }:
 
 {
-  options.modules.librewolf.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Enable LibreWolf configuration.";
-  };
-
-  config = lib.mkIf config.modules.librewolf.enable {
+  config = lib.mkIf config.programs.librewolf.enable {
     programs.librewolf = {
-      enable = true;
-
       settings = {
         # Manual config so the other proxy settings apply
         # For I2P

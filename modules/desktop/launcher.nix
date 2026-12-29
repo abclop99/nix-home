@@ -36,7 +36,7 @@ in
 {
   options.modules.launcher.enable = lib.mkOption {
     type = lib.types.bool;
-    default = true;
+    default = false;
     description = "Enable the Walker launcher and Elephant provider daemon.";
   };
 

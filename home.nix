@@ -19,6 +19,7 @@
     ./modules/git.nix
     ./modules/services.nix
     ./modules/flake.nix
+    ./modules/desktop/groups.nix
     ./modules/desktop/hyprland.nix
     ./modules/desktop/launcher.nix
     ./modules/desktop/rustdesk.nix

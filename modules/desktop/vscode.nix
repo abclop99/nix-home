@@ -5,15 +5,8 @@
   ...
 }:
 {
-  options.modules.vscode.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = true;
-    description = "Enable VS Code configuration.";
-  };
-
-  config = lib.mkIf config.modules.vscode.enable {
+  config = lib.mkIf config.programs.vscode.enable {
     programs.vscode = {
-      enable = true;
       profiles.default = {
         extensions = with pkgs.vscode-extensions; [
           ms-vscode-remote.remote-ssh
