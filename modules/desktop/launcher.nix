@@ -72,6 +72,9 @@ in
       video = "mpv.desktop"
     '';
 
+    # Hard dependencies of this composite module: the custom unit overrides
+    # below assume these services exist. Disable `modules.launcher.enable`
+    # instead of these native options.
     services.elephant = {
       enable = true;
 

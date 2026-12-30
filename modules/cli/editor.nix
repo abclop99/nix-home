@@ -13,8 +13,8 @@
 
   config = lib.mkIf config.modules.editor.enable {
     programs.helix = {
-      enable = true;
-      defaultEditor = true;
+      enable = lib.mkDefault true;
+      defaultEditor = lib.mkDefault true;
       settings = {
         editor = {
           line-number = "relative";

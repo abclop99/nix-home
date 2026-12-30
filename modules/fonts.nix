@@ -23,7 +23,7 @@
       libertinus
     ];
 
-    fonts.fontconfig.enable = true;
+    fonts.fontconfig.enable = lib.mkDefault true;
     xdg.configFile."fontconfig/fonts.conf".source = ../files/fontconfig/fonts.conf;
   };
 }

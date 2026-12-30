@@ -187,12 +187,13 @@ in
       hyprshade
     ];
 
-    # Hyprland itself
+    # Hyprland itself: the composite module's settings and session units assume
+    # the compositor is enabled. Disable `modules.hyprland.enable` instead.
     wayland.windowManager.hyprland = {
       enable = true;
       # Hyprland only uses Lua now
       configType = "lua";
-      xwayland.enable = true;
+      xwayland.enable = lib.mkDefault true;
 
       plugins = with pkgs; [
         # i3/sway like layout
@@ -385,10 +386,6 @@ in
             bare = true;
             key = "Print";
             dsp = "hl.dsp.exec_cmd(\"grimblast copy area\")";
-          })
-          (mkBind {
-            key = "L";
-            dsp = "hl.dsp.exec_cmd(lock)";
           })
 
           ## Keybinds for window managment
@@ -717,7 +714,7 @@ in
             dsp = "hl.dsp.exec_cmd(menu)";
           })
         ]
-        ++ lib.optionals config.modules.wallpaper.enable [
+        ++ lib.optionals (config.modules.wallpaper.enable && config.services.wpaperd.enable) [
           # Shuffle the wallpaper now. With no monitor argument this
           # advances every output, and each keeps its own queue, so the
           # two land on different images. wpaperctl comes from
@@ -726,6 +723,13 @@ in
           (mkBind {
             key = "B";
             dsp = "hl.dsp.exec_cmd(\"${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper\")";
+          })
+        ]
+        ++ lib.optionals config.services.hypridle.enable [
+          # Manual lock runs through loginctl and hypridle's lock_cmd.
+          (mkBind {
+            key = "L";
+            dsp = "hl.dsp.exec_cmd(lock)";
           })
         ]
         ++ (
@@ -848,9 +852,9 @@ in
     # xdg.dataFile symlink so libhyprcursor finds it. (No hyprcursor-format
     # Breeze exists; rose-pine cursors are Breeze-derived and visually similar.)
     home.pointerCursor = {
-      enable = true;
-      gtk.enable = true;
-      x11.enable = true;
+      enable = lib.mkDefault true;
+      gtk.enable = lib.mkDefault true;
+      x11.enable = lib.mkDefault true;
       name = "breeze_cursors";
       size = 24;
       package = pkgs.kdePackages.breeze;
@@ -863,7 +867,7 @@ in
 
     # Theme (GTK theme + dconf color-scheme live in modules/theme.nix)
     qt = {
-      enable = true;
+      enable = lib.mkDefault true;
       platformTheme.name = "gtk3";
     };
 
@@ -1025,13 +1029,13 @@ in
     # eww-bars separately, so both are added here. The ExecStartPre matches the
     # wrapper's command line; the process itself is `python`.
     services.blueman-applet = {
-      enable = true;
+      enable = lib.mkDefault true;
       systemdTargets = [
         "graphical-session.target"
         "eww-daemon.service"
       ];
     };
-    systemd.user.services.blueman-applet = {
+    systemd.user.services.blueman-applet = lib.mkIf config.services.blueman-applet.enable {
       Unit = {
         After = [ "eww-bars.service" ];
         StartLimitIntervalSec = 0;
@@ -1046,7 +1050,7 @@ in
     # The notification daemon is a unit too; the module supplies the package,
     # the D-Bus type and Restart=on-failure. It has no tray item, so it does
     # not need the eww coupling.
-    services.swaync.enable = true;
+    services.swaync.enable = lib.mkDefault true;
 
     # eww's daemon, supervised. It used to start as a side effect of the first
     # `eww open` in sync-bars, which left nothing watching it: this unit's Main
@@ -1215,7 +1219,8 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # Bar program
+    # Bar program. Hard dependency: the custom eww units above invoke pkgs.eww
+    # directly, so disabling the native option would not disable them.
     programs.eww = {
       enable = true;
       package = pkgs.eww;
@@ -1237,7 +1242,8 @@ in
       "eww/eww.scss".text = import ../../files/eww/eww.scss.nix { inherit (config.theme) palette; };
     };
 
-    # Lock screen program
+    # Lock screen program. Hard dependency: hypridle invokes hyprlock directly
+    # and the lock screen config lives here.
     programs.hyprlock = {
       enable = true;
 
@@ -1388,7 +1394,7 @@ in
         dpms = action: "${pkgs.hyprland}/bin/hyprctl dispatch 'hl.dsp.dpms({ action = \"${action}\" })'";
       in
       {
-        enable = true;
+        enable = lib.mkDefault true;
 
         # https://wiki.hyprland.org/Hypr-Ecosystem/hypridle/
         settings = {

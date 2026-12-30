@@ -93,7 +93,7 @@ in
     home.file."Pictures/Wallpapers/contest".source = wallpapers;
 
     services.wpaperd = {
-      enable = true;
+      enable = lib.mkDefault true;
 
       # 1.3.0, from unstable; nixpkgs 26.05 pins 1.2.2. The gap between them is
       # not cosmetic -- it covers every subsystem this module uses: "Correctly

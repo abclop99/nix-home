@@ -93,7 +93,7 @@ let
         --flake ${flakeRef} \
         --specialisation ${specialisation}
     ''
-    + lib.optionalString config.modules.wallpaper.enable ''
+    + lib.optionalString (config.modules.wallpaper.enable && config.services.wpaperd.enable) ''
       ${config.services.wpaperd.package}/bin/wpaperctl next-wallpaper || true
     ''
     + lib.optionalString config.modules.hyprland.enable ''
@@ -138,18 +138,18 @@ in
       # that conflict with qt.platformTheme.name="gtk" and the firefox extension
       # config.
       catppuccin = {
-        enable = true;
+        enable = lib.mkDefault true;
         autoEnable = false;
 
         flavor = config.theme.variant;
-        kitty.enable = true;
+        kitty.enable = lib.mkDefault true;
         # bat, fish and fzf deliberately absent -- see the ANSI note below.
-        helix.enable = true;
+        helix.enable = lib.mkDefault true;
         # delta deliberately absent -- see the note below.
-        atuin.enable = true;
-        zellij.enable = true;
-        zathura.enable = true;
-        mpv.enable = true;
+        atuin.enable = lib.mkDefault true;
+        zellij.enable = lib.mkDefault true;
+        zathura.enable = lib.mkDefault true;
+        mpv.enable = lib.mkDefault true;
         # catppuccin.hyprland stays disabled: window borders and the rest of this
         # config read theme.palette directly (settings.general.col), so its
         # colors block would be unused. It could be turned on now that configType
@@ -157,7 +157,7 @@ in
       };
 
       gtk = {
-        enable = true;
+        enable = lib.mkDefault true;
         theme = {
           name = gtkName;
           package = gtkPkg;
@@ -319,7 +319,7 @@ in
       };
 
       services.darkman = {
-        enable = true;
+        enable = lib.mkDefault true;
         # Location is consumer-owned via native `services.darkman.settings`;
         # leaving it unset generates no config file.
 
@@ -352,7 +352,9 @@ in
       # activation stops darkman (because its unit changed), systemd kills the
       # activation along with it, after some units have been stopped but before
       # they are started again.
-      systemd.user.services.darkman.Unit.X-SwitchMethod = "keep-old";
+      systemd.user.services.darkman = lib.mkIf config.services.darkman.enable {
+        Unit.X-SwitchMethod = "keep-old";
+      };
     })
   ];
 }

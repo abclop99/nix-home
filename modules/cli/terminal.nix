@@ -13,9 +13,9 @@
 
   config = lib.mkIf config.modules.terminal.enable {
     programs.kitty = {
-      enable = true;
-      shellIntegration.enableFishIntegration = true;
-      shellIntegration.enableBashIntegration = true;
+      enable = lib.mkDefault true;
+      shellIntegration.enableFishIntegration = lib.mkDefault true;
+      shellIntegration.enableBashIntegration = lib.mkDefault true;
       settings = {
         tab_bar_style = "powerline";
         tab_powerline_style = "slanted";

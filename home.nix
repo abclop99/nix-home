@@ -60,13 +60,13 @@
     };
 
     xdg = {
-      enable = true;
+      enable = lib.mkDefault true;
       userDirs = {
-        enable = true;
-        createDirectories = true;
+        enable = lib.mkDefault true;
+        createDirectories = lib.mkDefault true;
         # Set explicitly so XDG_*_DIR variables are exported regardless of the
         # stateVersion-dependent default.
-        setSessionVariables = true;
+        setSessionVariables = lib.mkDefault true;
       };
     };
 
@@ -78,7 +78,7 @@
     home.packages = lib.mkIf config.programs.gpg.enable [ pkgs.pinentry-all ];
 
     programs.ssh = {
-      enable = true;
+      enable = lib.mkDefault true;
       enableDefaultConfig = false;
 
       # `ForwardAgent` and `ForwardX11` are deliberately absent from
@@ -98,7 +98,7 @@
     nixpkgs.config = import ./nixpkgs-config.nix;
 
     programs.home-manager = {
-      enable = true;
+      enable = lib.mkDefault true;
       # Set HOME_MANAGER_PATH in the CLI wrapper so `<home-manager/...>`
       # lookups resolve to the flake input rather than the ambient NIX_PATH.
       # The package is read-only and built from this config's `pkgs`, so it

@@ -3,7 +3,9 @@ let
   # The consumer flake owns the home configuration and consumes this flake as
   # its reusable input.
   hmFlake = "${config.modules.flake.path}#${config.modules.flake.output}";
-  hmSwitchSpecialisation = lib.optionalString config.modules.theme.enable " --specialisation (darkman get)";
+  hmSwitchSpecialisation = lib.optionalString (
+    config.modules.theme.enable && config.services.darkman.enable
+  ) " --specialisation (darkman get)";
 in
 {
   options.modules.shell.enable = lib.mkOption {
@@ -24,7 +26,7 @@ in
     };
 
     programs.fish = {
-      enable = true;
+      enable = lib.mkDefault true;
       shellAliases = {
         eza = "eza --icons=auto --color-scale=all --group --smart-group --header";
       };
@@ -57,20 +59,20 @@ in
     xdg.configFile."fish/completions/grimblast.fish".source = ../../files/fish/completions/grimblast.fish;
 
     programs.bash = {
-      enable = true;
-      enableVteIntegration = true;
+      enable = lib.mkDefault true;
+      enableVteIntegration = lib.mkDefault true;
     };
 
     programs.atuin = {
-      enable = true;
-      enableFishIntegration = true;
+      enable = lib.mkDefault true;
+      enableFishIntegration = lib.mkDefault true;
     };
 
     programs.fzf = {
-      enable = true;
+      enable = lib.mkDefault true;
       historyWidget.command = ""; # Atuin already uses Ctrl+R
-      enableFishIntegration = true;
-      enableBashIntegration = true;
+      enableFishIntegration = lib.mkDefault true;
+      enableBashIntegration = lib.mkDefault true;
       # base16 restricts fzf to the terminal's sixteen palette slots. It is not
       # only about contrast: catppuccin.fzf puts hex into FZF_DEFAULT_OPTS,
       # which is exported at shell login, so a shell open across a darkman
@@ -81,17 +83,17 @@ in
     };
 
     programs.zoxide = {
-      enable = true;
-      enableFishIntegration = true;
-      enableBashIntegration = true;
+      enable = lib.mkDefault true;
+      enableFishIntegration = lib.mkDefault true;
+      enableBashIntegration = lib.mkDefault true;
       options = [
         "--cmd cd"
       ];
     };
 
     programs.direnv = {
-      enable = true;
-      nix-direnv.enable = true;
+      enable = lib.mkDefault true;
+      nix-direnv.enable = lib.mkDefault true;
       # Keep each project's cache (nix-direnv's env and GC roots) under one
       # directory instead of a .direnv/ in the project. Delete a folder there
       # to let that project's devshell be collected.
@@ -106,12 +108,12 @@ in
       '';
     };
 
-    programs.starship = import ./starship.nix;
+    programs.starship = import ./starship.nix { inherit lib; };
 
     programs.pay-respects = {
-      enable = true;
-      enableFishIntegration = true;
-      enableBashIntegration = true;
+      enable = lib.mkDefault true;
+      enableFishIntegration = lib.mkDefault true;
+      enableBashIntegration = lib.mkDefault true;
     };
   };
 }

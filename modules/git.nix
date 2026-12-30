@@ -13,7 +13,7 @@
 
   config = lib.mkIf config.modules.git.enable {
     programs.git = {
-      enable = true;
+      enable = lib.mkDefault true;
 
       settings = {
         init.defaultBranch = "main";
@@ -22,8 +22,8 @@
     };
 
     programs.delta = {
-      enable = true;
-      enableGitIntegration = true;
+      enable = lib.mkDefault true;
+      enableGitIntegration = lib.mkDefault true;
     };
 
     home.packages = [ pkgs.gitmoji-cli ];
@@ -39,7 +39,7 @@
     );
 
     programs.gh = {
-      enable = true;
+      enable = lib.mkDefault true;
       settings = {
         git_protocol = "ssh";
       };

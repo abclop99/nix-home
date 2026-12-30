@@ -1,8 +1,9 @@
+{ lib }:
 {
-  enable = true;
-  enableFishIntegration = true;
-  enableBashIntegration = true;
-  enableTransience = true;
+  enable = lib.mkDefault true;
+  enableFishIntegration = lib.mkDefault true;
+  enableBashIntegration = lib.mkDefault true;
+  enableTransience = lib.mkDefault true;
 
   settings = {
     "$schema" = "https://starship.rs/config-schema.json";

@@ -29,17 +29,17 @@ in
     (lib.mkIf config.modules.ai.enable {
       programs = {
         opencode = {
-          enable = true;
+          enable = lib.mkDefault true;
           package = pkgs-unstable.opencode;
           extraPackages = with pkgs; [
             uv
           ];
 
-          enableMcpIntegration = true;
+          enableMcpIntegration = lib.mkDefault true;
         };
 
         mcp = {
-          enable = true;
+          enable = lib.mkDefault true;
         };
       };
     })
