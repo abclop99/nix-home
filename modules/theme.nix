@@ -143,13 +143,14 @@ in
 
         flavor = config.theme.variant;
         kitty.enable = lib.mkDefault true;
-        # bat, fish and fzf deliberately absent -- see the ANSI note below.
         helix.enable = lib.mkDefault true;
-        # delta deliberately absent -- see the note below.
-        atuin.enable = lib.mkDefault true;
-        zellij.enable = lib.mkDefault true;
         zathura.enable = lib.mkDefault true;
         mpv.enable = lib.mkDefault true;
+        # Terminal-facing ports deliberately absent:
+        # - bat, fish, fzf, and Atuin use ANSI or built-in palette colours.
+        # - Zellij selects its built-in dark/light themes from the host
+        #   terminal's colour-scheme report.
+        # - delta is configured below.
         # catppuccin.hyprland stays disabled: window borders and the rest of this
         # config read theme.palette directly (settings.general.col), so its
         # colors block would be unused. It could be turned on now that configType
@@ -195,35 +196,6 @@ in
         default=hyprland;gtk
         org.freedesktop.impl.portal.Settings=darkman
       '';
-
-      # Colour that the TERMINAL owns, not that the programme bakes in.
-      #
-      # A programme emitting truecolour writes fixed hex into the terminal's
-      # cells. That has three consequences, all of them bad here:
-      #   1. Scrollback is permanent. Output printed before a darkman switch keeps
-      #      the old flavour forever; nothing can recolour it.
-      #   2. Long-running processes go stale. fish read its theme once at shell
-      #      startup, so a shell open across a transition rendered Frappe
-      #      foregrounds on Latte's background -- far worse contrast than Latte's
-      #      own palette problem.
-      #   3. Contrast becomes unfixable in one place, since every programme
-      #      carries its own copy of the colours.
-      # ANSI-indexed output has none of these: the cell stores an index, kitty
-      # resolves it at draw time, so scrollback recolours on switch, nothing can
-      # be stale, and one edit to programs.kitty.settings reaches everything.
-      #
-      # So bat uses base16 (basic SGR plus the bright slots -- all sixteen are
-      # palette entries) and fish uses its built-in defaults, which are also
-      # ANSI. Both are then variant-independent, which is why neither appears in
-      # the catppuccin block above. NB base16-256 is NOT equivalent: it reaches
-      # into the fixed 6x6x6 cube, which no flavour change touches.
-      #
-      # The cost is fewer distinct hues than a bespoke truecolour theme. A
-      # contrast audit found that trade favourable on fish: syntax elements on
-      # the command line clear AA.
-      programs.bat.config = lib.optionalAttrs config.programs.bat.enable {
-        theme = "base16";
-      };
 
       # Whichever two ANSI grey slots hug the background move one step along the
       # ramp, away from it.

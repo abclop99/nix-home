@@ -25,6 +25,9 @@ in
       enableBashIntegration = lib.mkDefault true;
     };
 
+    # Fish uses its built-in ANSI defaults: truecolour themes are read once at
+    # shell startup, so a shell open across a theme switch goes stale, while
+    # ANSI output recolours at draw time. Its syntax elements clear AA.
     programs.fish = {
       enable = lib.mkDefault true;
       shellAliases = {
@@ -63,9 +66,23 @@ in
       enableVteIntegration = lib.mkDefault true;
     };
 
+    # Atuin's built-in default theme uses ANSI colours for most meanings, so it
+    # follows the terminal palette; catppuccin.atuin would bake a fixed flavour
+    # into hex. Its Important meaning is ANSI white (slot 15), which is
+    # unreadable as selected-tab text on light palettes such as Catppuccin
+    # Latte and plain light kitty. Derive the theme and use bright red (slot 9)
+    # for Important; Annotation remains the default theme's fixed steelblue.
     programs.atuin = {
       enable = lib.mkDefault true;
       enableFishIntegration = lib.mkDefault true;
+      settings.theme.name = lib.mkDefault "default-ansi";
+      themes."default-ansi" = {
+        theme = {
+          name = "default-ansi";
+          parent = "default";
+        };
+        colors.Important = "@ansi_(9)";
+      };
     };
 
     programs.fzf = {
