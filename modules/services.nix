@@ -7,22 +7,13 @@
   };
 
   config = lib.mkIf config.modules.services.enable {
-    services.gnome-keyring = {
-      enable = lib.mkDefault true;
-    };
-
-    services.syncthing = {
-      enable = lib.mkDefault true;
-      tray.enable = lib.mkDefault true;
-    };
+    services.syncthing.enable = lib.mkDefault true;
 
     services.mpd = {
       enable = lib.mkDefault true;
     };
 
     home.packages = lib.mkIf config.services.mpd.enable [ pkgs.mpc ];
-
-    services.udiskie.enable = lib.mkDefault true;
 
     services.home-manager.autoUpgrade = {
       # Disabled: this switches unattended over whatever network exists, but

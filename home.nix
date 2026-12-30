@@ -25,6 +25,7 @@
     ./modules/desktop/keepassxc.nix
     ./modules/desktop/launcher.nix
     ./modules/desktop/rustdesk.nix
+    ./modules/desktop/syncthingtray.nix
     ./modules/desktop/firefox.nix
     ./modules/desktop/librewolf.nix
     ./modules/desktop/vscode.nix

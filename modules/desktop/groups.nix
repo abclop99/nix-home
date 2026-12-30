@@ -11,7 +11,7 @@
     groups.default.enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Enable default desktop modules and applications: Hyprland, launcher, wallpaper, Firefox, OpenCode Desktop, KeePassXC, Zathura, mpv, feh, pavucontrol, mesa-demos, and wl-clipboard.";
+      description = "Enable default desktop modules, applications, and services: Hyprland, launcher, wallpaper, Firefox, OpenCode Desktop, KeePassXC, Zathura, mpv, feh, pavucontrol, mesa-demos, wl-clipboard, Syncthing tray, gnome-keyring, and udiskie.";
     };
     groups.gaming.enable = lib.mkOption {
       type = lib.types.bool;
@@ -37,6 +37,9 @@
       modules.pavucontrol.enable = lib.mkDefault true;
       modules.mesa-demos.enable = lib.mkDefault true;
       modules.wl-clipboard.enable = lib.mkDefault true;
+      modules.syncthingtray.enable = lib.mkDefault true;
+      services.gnome-keyring.enable = lib.mkDefault true;
+      services.udiskie.enable = lib.mkDefault true;
     })
     (lib.mkIf config.modules.desktop.groups.gaming.enable {
       programs.prismlauncher.enable = lib.mkDefault true;
