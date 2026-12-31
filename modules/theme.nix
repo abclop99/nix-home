@@ -143,12 +143,11 @@ in
 
         flavor = config.theme.variant;
         kitty.enable = lib.mkDefault true;
-        helix.enable = lib.mkDefault true;
         zathura.enable = lib.mkDefault true;
         mpv.enable = lib.mkDefault true;
         # Terminal-facing ports deliberately absent:
         # - bat, fish, fzf, and Atuin use ANSI or built-in palette colours.
-        # - Zellij selects its built-in dark/light themes from the host
+        # - Helix and Zellij select built-in dark/light themes from the host
         #   terminal's colour-scheme report.
         # - delta is configured below.
         # catppuccin.hyprland stays disabled: window borders and the rest of this

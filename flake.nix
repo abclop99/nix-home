@@ -28,6 +28,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Mode 2031 light/dark detection has no Helix release yet
+    # (helix-editor/helix#16614); pin master until it ships.
+    # Leave nixpkgs unfollowed: this pin's tree-sitter-perl grammar fails to
+    # build on glibc 2.44 (helix-editor/helix#16347).
+    helix = {
+      url = "github:helix-editor/helix/ffcec2edeb996a0169ca50e5d3e707cf1a1fb4b4";
+    };
+
     nur = {
       url = "github:nix-community/NUR";
       inputs.nixpkgs.follows = "nixpkgs";

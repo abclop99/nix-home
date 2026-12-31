@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 {
@@ -15,7 +16,15 @@
     programs.helix = {
       enable = lib.mkDefault true;
       defaultEditor = lib.mkDefault true;
+      package = lib.mkDefault inputs.helix.packages.${pkgs.stdenv.hostPlatform.system}.default;
       settings = {
+        # Pick from the host terminal's light/dark report (mode 2031); fall
+        # back to Frappe when the terminal reports no preference.
+        theme = {
+          dark = "catppuccin_frappe";
+          light = "catppuccin_latte";
+          fallback = "catppuccin_frappe";
+        };
         editor = {
           line-number = "relative";
           cursorline = true;
