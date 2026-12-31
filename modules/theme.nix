@@ -178,21 +178,20 @@ in
         color-scheme = "prefer-${colorScheme}";
       };
 
-      # Route the XDG-portal Settings interface (org.freedesktop.appearance
-      # color-scheme) to darkman, so portal-aware apps that "follow system"
-      # (Qt/Flutter/Electron — e.g. RustDesk) actually observe dark/light. The
-      # dconf setting above only reaches apps that read gsettings/dconf directly
-      # (libadwaita); portal-based apps query org.freedesktop.portal.Settings,
-      # which had NO backend here — xdg-desktop-portal-hyprland implements no
-      # Settings interface, and darkman's own darkman.portal ships UseIn=sway
-      # (never auto-selected under Hyprland). Naming darkman explicitly overrides
-      # UseIn; its daemon already owns org.freedesktop.impl.portal.desktop.darkman
-      # and reports its live mode. NB: this file FULLY REPLACES the system
-      # hyprland-portals.conf (first match wins, no merge), so default=hyprland;gtk
-      # is restated to keep ScreenCast/Screenshot/GlobalShortcuts routed.
+      # Route portal Settings to darkman so portal-aware apps follow the theme
+      # (Qt/Flutter/Electron, e.g. RustDesk); the dconf setting above only
+      # reaches gsettings readers like libadwaita. Hyprland's portal has no
+      # Settings interface and darkman's UseIn=sway backend is not auto-selected
+      # under Hyprland, so name darkman explicitly -- but only while
+      # `services.darkman.enable` is true, or queries hit a stopped daemon.
+      #
+      # This user config shadows the system hyprland-portals.conf (one file is
+      # read, no merge), so restate default=hyprland;gtk for the other portals.
       xdg.configFile."xdg-desktop-portal/hyprland-portals.conf".text = ''
         [preferred]
         default=hyprland;gtk
+      ''
+      + lib.optionalString config.services.darkman.enable ''
         org.freedesktop.impl.portal.Settings=darkman
       '';
 
