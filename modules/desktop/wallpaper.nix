@@ -6,7 +6,6 @@
   config,
   lib,
   pkgs,
-  pkgsUnstable,
   ...
 }:
 let
@@ -14,9 +13,8 @@ let
 
   baseUrl = "https://hypr.land/imgs/blog/contestWinners";
 
-  # The three winners and six honorable mentions from
-  # https://hypr.land/news/contestWinners/ -- every image that page publishes.
-  # Adding one is a name and a hash:
+  # Every image published at https://hypr.land/news/contestWinners/. Adding
+  # one is a name and a hash:
   #
   #   nix hash convert --hash-algo sha256 --to sri (curl -s <url> | cut -d' ' -f1)
   #
@@ -80,26 +78,14 @@ in
   };
 
   config = lib.mkIf cfg.enable {
-    # A single symlinked subdirectory rather than nine separate entries: an
-    # image-set change then never churns $HOME, and files dropped in by hand
-    # live in the parent, where they cannot collide with a declared name (a
-    # collision would abort activation with "would be clobbered"). Reaching
-    # into it is what `recursive` below is for.
-    #
-    # ~/Pictures itself is guaranteed by xdg.userDirs.createDirectories.
+    # A single symlinked subdirectory rather than one entry per image:
+    # image-set changes never churn $HOME, and hand-placed files live in the
+    # parent alongside `contest`, not beside the managed images. `recursive`
+    # below follows the symlink.
     home.file."Pictures/Wallpapers/contest".source = wallpapers;
 
     services.wpaperd = {
       enable = lib.mkDefault true;
-
-      # 1.3.0, from unstable; nixpkgs 26.05 pins 1.2.2. The gap between them is
-      # not cosmetic -- it covers every subsystem this module uses: "Correctly
-      # handle multiple monitors", "(transitions) They work now",
-      # "(image_picker) Remove legacy code, fixing random sorting",
-      # "(image_picker) Fix queue handling when there are few images",
-      # "(nvidia) Resolve EGL driver bugs" and "(config) Respect default
-      # recursive value".
-      package = pkgsUnstable.wpaperd;
 
       # `default` is the base for every display, so no monitor is named
       # anywhere and an output that appears at runtime inherits this without
@@ -112,24 +98,26 @@ in
       # empty config, and runs on drawing nothing, so the unit stays `active
       # (running)` and `Restart=always` never fires. `wpaperctl get-all` is the
       # only thing that tells the two apart.
+      #
+      # These settings use lib.mkDefault so native services.wpaperd.settings
+      # overrides work without mkForce.
       settings.default = {
-        path = wallpaperDir;
-        duration = "1h";
-        sorting = "random";
+        path = lib.mkDefault wallpaperDir;
+        duration = lib.mkDefault "1h";
+        sorting = lib.mkDefault "random";
 
         # Cover and crop, scaling by aspect ratio alone. `fit` would letterbox
-        # the two images wider than 16:9 (Kath 7680x4191, srev 6400x3375).
-        mode = "center";
+        # images wider than 16:9.
+        mode = lib.mkDefault "center";
 
-        recursive = true;
+        recursive = lib.mkDefault true;
 
-        # Must stay below the image count. image_picker.rs sets
-        # `wrap = files.len() <= queue.len()`, and with wrap on, Queue::next
-        # never returns None -- which is the signal that means "draw a new
-        # random". So the default of 10 against nine images silently stops
-        # randomising once the history fills and cycles a fixed ring instead.
-        # Raise it only in step with the image set.
-        "queue-size" = 4;
+        # Keep below the image count. image_picker.rs sets
+        # `wrap = files.len() <= queue.len()`; with wrap on, the picker cycles
+        # the buffered images instead of choosing new random ones once the
+        # buffer fills. wpaperd's default queue size is 10, so it exceeds a
+        # smaller image set. Raise this only in step with the image set.
+        "queue-size" = lib.mkDefault 4;
       };
 
       # `group` is deliberately unset: setting it would make every display show
