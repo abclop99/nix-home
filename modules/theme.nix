@@ -108,7 +108,11 @@ in
         "frappe"
       ];
       default = "frappe";
-      description = "Catppuccin theme variant: latte (light) or frappe (dark).";
+      description = ''
+        Catppuccin theme variant for `theme.palette` and GUI theme application:
+        latte (light) or frappe (dark). Terminal-facing tools follow the
+        terminal palette or light/dark report instead.
+      '';
     };
     palette = mkOption {
       type = types.attrsOf types.str;
@@ -121,8 +125,10 @@ in
     type = types.bool;
     default = true;
     description = ''
-      Enable theme configuration. When disabled, `theme.palette` remains
-      available without theme application or `light`/`dark` specialisations.
+      Enable GUI theme application, darkman, and the `light`/`dark`
+      specialisations. When disabled, `theme.palette` remains available and
+      terminal-facing tools still follow the terminal palette or light/dark
+      report, which suits SSH-only hosts.
     '';
   };
 
