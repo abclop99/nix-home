@@ -5,6 +5,13 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
+    # Upstream has no release after 0.5.1; the eww brightness script
+    # (`files/eww/scripts/get-brightness`) needs `--percentage` from master.
+    brightnessctl = {
+      url = "github:Hummer12007/brightnessctl/master";
+      flake = false;
+    };
+
     # Personal fork of hyprscratch adding special-workspace handling. The
     # url pins a tag, not a branch: as long as the tag is kept, the branch
     # can be rebased or force-pushed without losing the locked commit.
@@ -56,7 +63,12 @@
         import nixpkgs {
           inherit system;
           config = import ./nixpkgs-config.nix;
-          overlays = [ inputs.nur.overlays.default ];
+          overlays = [
+            inputs.nur.overlays.default
+            (import ./overlays/brightnessctl.nix {
+              src = inputs.brightnessctl;
+            })
+          ];
         };
 
       # Build a home configuration from the shared modules. Consumers provide

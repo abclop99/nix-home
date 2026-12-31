@@ -1,5 +1,22 @@
 {
   "nodes": {
+    "brightnessctl": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1734280532,
+        "narHash": "sha256-agteP/YPlTlH8RwJ9P08pwVYY+xbHApv9CpUKL4K0U0=",
+        "owner": "Hummer12007",
+        "repo": "brightnessctl",
+        "rev": "e70bc55cf053caa285695ac77507e009b5508ee3",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Hummer12007",
+        "ref": "master",
+        "repo": "brightnessctl",
+        "type": "github"
+      }
+    },
     "catppuccin": {
       "inputs": {
         "nixpkgs": [
@@ -175,6 +192,7 @@
     },
     "root": {
       "inputs": {
+        "brightnessctl": "brightnessctl",
         "catppuccin": "catppuccin",
         "helix": "helix",
         "home-manager": "home-manager",

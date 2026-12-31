@@ -124,27 +124,6 @@ let
         substituteInPlace $out/get-sound-info \
           --replace-fail '@rg@' "${pkgs.ripgrep}/bin/rg"
       '';
-
-  # Brightnessctl has not had a release since 2020. There are
-  # some nice new features on `master`.
-  # https://github.com/Hummer12007/brightnessctl/issues/90
-  newBrightnessctl = pkgs.brightnessctl.overrideAttrs (old: {
-    version = "git"; # usually harmless to omit
-    src = pkgs.fetchFromGitHub {
-      owner = "Hummer12007";
-      repo = "brightnessctl";
-      rev = "e70bc55cf053caa285695ac77507e009b5508ee3";
-      sha256 = "sha256-agteP/YPlTlH8RwJ9P08pwVYY+xbHApv9CpUKL4K0U0=";
-    };
-    postPatch = ''
-      substituteInPlace configure \
-        --replace-fail "pkg-config" "$PKG_CONFIG"
-
-      substituteInPlace 90-brightnessctl.rules \
-        --replace-fail /bin/ ${pkgs.coreutils}/bin/
-    '';
-    configurePhase = "./configure --enable-logind";
-  });
 in
 {
   options.modules.hyprland.enable = lib.mkOption {
@@ -175,8 +154,7 @@ in
       socat
       pamixer # Volume info and control
       pulseaudio # pactl subscribe
-      # brightnessctl # Brightness control
-      newBrightnessctl # New brightnessctl from GitHub
+      brightnessctl # Brightness control
       hyprscratch # Yakuake-like terminal pad; config in hypr/hyprscratch.conf
       # On PATH for manual use -- `hyprshade on blue-light-filter`, `off`,
       # `toggle`, `current`, `ls`. The reload hook and
