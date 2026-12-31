@@ -1,7 +1,7 @@
 # Randomised wallpapers from Hyprland's wallpaper contest, via wpaperd.
 #
-# Three parts in order: a pinned image set fetched from hypr.land, a build-time
-# downscale, and the wpaperd user service that cycles them.
+# Three parts in order: a pinned image set fetched from hypr.land, an optional
+# build-time downscale, and the wpaperd user service that cycles them.
 {
   config,
   lib,
@@ -10,6 +10,8 @@
   ...
 }:
 let
+  cfg = config.modules.wallpaper;
+
   baseUrl = "https://hypr.land/imgs/blog/contestWinners";
 
   # The three winners and six honorable mentions from
@@ -32,17 +34,6 @@ let
     VDawg = "sha256-XNy7RH7O5jWWEOq1f/a35PDKGfXbTGSm5bYvL1o6PY8=";
   };
 
-  # The three winners are 7680x4320, twice the largest panel here in each
-  # direction. wpaperd holds two full-resolution RGBA textures per output for
-  # its fade, so an 8K image costs 133 MB per texture against 33 MB at 4K -- on
-  # a host that composites the external monitor on the Intel iGPU and blits the
-  # result to the Quadro. `mode = "center"` scales by aspect ratio alone, so
-  # this changes nothing about how any of them is composed.
-  #
-  # Set false to keep the originals; everything below follows from the flag.
-  downscale = true;
-  maxSize = "3840x2160";
-
   fetched = lib.mapAttrs (
     name: hash:
     pkgs.fetchurl {
@@ -51,18 +42,17 @@ let
     }
   ) imageHashes;
 
-  # One derivation per image rather than one for the whole set, so adding a
-  # tenth wallpaper rebuilds one thing. `>` is ImageMagick's shrink-only
-  # geometry, which is what lets the four images already at or below 4K pass
-  # through untouched -- it must stay quoted or the shell takes it as a
-  # redirect.
+  # One derivation per image rather than one for the whole set, so adding an
+  # image builds only that image. `>` is ImageMagick's shrink-only geometry,
+  # which lets images already within the limit pass through; it must stay
+  # quoted or the shell takes it as a redirect.
   scale =
     name: src:
     pkgs.runCommand "wallpaper-${name}.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
-      magick ${src} -resize '${maxSize}>' $out
+      magick ${src} -resize '${cfg.maxSize}>' $out
     '';
 
-  images = if downscale then lib.mapAttrs scale fetched else fetched;
+  images = if cfg.maxSize == null then fetched else lib.mapAttrs scale fetched;
 
   wallpapers = pkgs.linkFarm "hyprland-contest-wallpapers" (
     lib.mapAttrs' (name: src: lib.nameValuePair "${name}.png" src) images
@@ -71,13 +61,25 @@ let
   wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
 in
 {
-  options.modules.wallpaper.enable = lib.mkOption {
-    type = lib.types.bool;
-    default = false;
-    description = "Enable wallpaper configuration.";
+  options.modules.wallpaper = {
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = "Enable wallpaper configuration.";
+    };
+    maxSize = lib.mkOption {
+      type = lib.types.nullOr lib.types.nonEmptyStr;
+      default = null;
+      example = "3840x2160";
+      description = ''
+        Optional shrink-only ImageMagick geometry for fetched images, e.g.
+        `"3840x2160"`. The module appends `>` itself. `null` keeps the
+        originals.
+      '';
+    };
   };
 
-  config = lib.mkIf config.modules.wallpaper.enable {
+  config = lib.mkIf cfg.enable {
     # A single symlinked subdirectory rather than nine separate entries: an
     # image-set change then never churns $HOME, and files dropped in by hand
     # live in the parent, where they cannot collide with a declared name (a

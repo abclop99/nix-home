@@ -19,6 +19,7 @@
 
   modules.desktop.groups.default.enable = true;
   modules.desktop.groups.gaming.enable = true;
+  modules.wallpaper.maxSize = "3840x2160";
 
   modules.ai.opencode-desktop.enable = true;
   programs.calibre.enable = true;
