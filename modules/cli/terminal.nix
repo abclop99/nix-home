@@ -30,24 +30,16 @@
         # goto_layout, which only accepts enabled layouts).
         enabled_layouts = "splits:split_axis=auto,grid,stack";
 
-        # Opaque. At 0.9 the wallpaper bled into every default-background
-        # cell, which under Latte cost real readability: a contrast audit
-        # found that the bleed pushed more pairs below 3:1 and AA. (Under
-        # Frappe it slightly helped, since darkening a dark background raises
-        # contrast -- but not enough to justify keeping the variants apart.)
-        # Hyprland applies "match:fullscreen 0, opacity 0.95"
-        # (modules/desktop/hyprland.nix), so non-fullscreen windows keep the
-        # translucent look regardless.
+        # Opaque: at 0.9 the wallpaper bleed pushed more text/background pairs
+        # below 3:1 on Latte (Frappe was slightly better, not enough to split
+        # the variants). Hyprland's non-fullscreen window rule (opacity 0.95 in
+        # modules/desktop/hyprland.nix) still gives translucency.
         background_opacity = "1.0";
 
-        # Off, so every launch is a plain window. Since kitty 0.49.0 this option
-        # also remembers the maximized/unmaximized state, and that state is
-        # saved outside the config -- so a single session that ended maximized
-        # made every later launch come back maximized, whatever the config
-        # said. Hyprland reports that as fullscreen state 1, which hides the
-        # other windows on the workspace and inhibits idle. Leaving it on also
-        # maximized the hyprscratch `term` pad (same kitty, plus hyprscratch's
-        # `float;`), which is what made the pad spawn gap-less but under the bar.
+        # Off, so every launch is a plain window. The option also persists the
+        # maximized state outside the config, so a maximized session makes
+        # later launches and the hyprscratch `term` pad open maximized (Hyprland
+        # fullscreen state 1: hides other windows and inhibits idle).
         remember_window_size = "no";
 
         disable_ligatures = "cursor";

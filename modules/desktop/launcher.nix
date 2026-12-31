@@ -126,13 +126,9 @@ in
         ];
       };
 
-      # Walker merges theme XML over built-in defaults, but a theme's style.css
-      # replaces the built-in stylesheet outright. files/walker/style.css
-      # carries the built-in rules and only the palette is ours; see its header.
-      #
       # The palette comes from config.theme.palette, so this file is generated
-      # per specialisation and switched by darkman. Colour-only edits are
-      # deliberate: upstream CSS provides the window and item styling.
+      # per specialisation and switched by darkman. See the header of
+      # files/walker/style.css for why this carries the built-in rules.
       theme = {
         name = "catppuccin";
         style = ''

@@ -8,7 +8,7 @@
     #
     # The cost is fewer distinct hues than a truecolour theme. The ANSI grey
     # slot overrides in modules/theme.nix keep the slots bat uses for
-    # punctuation and line numbers visible on both flavours.
+    # punctuation and line numbers visible on both variants.
     programs.bat.config.theme = lib.mkDefault "base16";
   };
 }

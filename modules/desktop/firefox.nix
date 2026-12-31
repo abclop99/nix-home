@@ -12,66 +12,26 @@
       # 26.05 moved configPath to XDG; pin the pre-26.05 path to keep the existing profile.
       configPath = ".mozilla/firefox";
 
-      # Ctrl+W closes a tab; repoint it at delete-previous-word instead.
+      # Ctrl+W closes a tab; repoint it at delete-previous-word in chrome. No
+      # pref or policy controls it, and reserved="true" prevents extensions
+      # seeing the key, so patch key_close and menu_close through
+      # extraPrefs/extraAutoConfig.
       #
-      # This has to happen in chrome, and there is no smaller lever -- checked
-      # against this Firefox's omni.ja, not assumed. browser.xhtml:269 declares
-      # (abridged) <key id="key_close" command="cmd_close" modifiers="accel"
-      # reserved="true"/> and nothing gates it: no pref (Firefox ships
-      # browser.quitShortcut.disabled for Ctrl+Q and never added the close-tab
-      # equivalent), and nothing keyboard-related in policies-schema.json,
-      # which is what programs.firefox.policies exposes.
+      # sandbox_enabled=false is insurance: nixpkgs builds the unsandboxed
+      # "default" channel, so the script already has the system principal, but
+      # a channel change must not silently remove the chrome APIs it needs.
       #
-      # reserved="true" is why this cannot be an extension: MarkAsReservedByChrome
-      # sets mNoRemoteProcessDispatch, so the page is never sent the event at
-      # all rather than losing a race for it. Measured -- a capture-phase
-      # keydown listener in content counts zero while the word still deletes.
+      # The DOMContentLoaded listener tests ev.target and self-removes instead
+      # of using `{ once: true }`: an in-process about:blank subframe fires
+      # first and would spend `once` before browser.xhtml loads. Strip
+      # key_close's `command` before adding the listener, because a non-empty
+      # command stops the event target chain being built; goDoCommand then
+      # routes through the focused element's controller (URL bar, page fields).
+      # Keep menu_close's command so File > Close Tab still works; only its
+      # accelerator key goes.
       #
-      # nixpkgs' wrapper writes extraPrefs into lib/firefox/mozilla.cfg (JS
-      # evaluated once at startup, parent process only) and extraAutoConfig into
-      # lib/firefox/defaults/pref/autoconfig.js.
-      #
-      # sandbox_enabled=false is insurance, NOT currently required: nsReadConfig
-      # derives its default from the compile-time channel
-      # (beta/release => sandboxed) and nixpkgs builds MOZ_UPDATE_CHANNEL
-      # "default", so this file already gets the system principal. Keep the pref
-      # so a channel change upstream cannot silently break the patch. Were the
-      # sandbox on, the script would get a NullPrincipal with no chrome APIs at
-      # all -- no Services, no Components -- and per nsJSConfigTriggers.cpp the
-      # flag selects nothing but that principal: not the content sandbox, not
-      # process isolation, not extensions.
-      #
-      # The DOMContentLoaded listener must test its target and must NOT use
-      # { once: true }. An in-process about:blank subframe fires DOMContentLoaded
-      # that bubbles to the chrome window BEFORE browser.xhtml's own, so `once`
-      # is spent on the subframe; it happens to work anyway because the guard
-      # below tests the window's href rather than the event target, but that is
-      # an accident of load ordering with a silent failure mode. Measured across
-      # four window paths (startup, new window, private, openWindow): target
-      # test + self-removal fires exactly once per window; `once` plus a target
-      # test patches nothing at all; dropping `once` alone patches twice and
-      # deletes two words per keypress.
-      #
-      # goDoCommand routes through the focused element's controller, reaching
-      # the URL bar directly and page text fields via ControllersParent's
-      # ControllerCommands:Do forwarding. The command attribute has to go first:
-      # nsXULElement::GetEventTargetParent stops building the event target chain
-      # while a non-empty command attribute is present, so a listener on the
-      # <key> would never fire. A listener rather than an oncommand attribute
-      # because no <key> in browser.xhtml uses oncommand.
-      #
-      # menu_close keeps command="cmd_close", so File > Close Tab still closes
-      # the tab; dropping its `key` only stops it advertising an accelerator
-      # that no longer closes anything. (It is show-only-for-keyboard, so it is
-      # visible only when the menubar was opened with the keyboard anyway.)
-      #
-      # Failure mode if a Firefox update breaks this: most likely Ctrl+W goes
-      # SILENT, not back to closing tabs -- the command attribute is stripped
-      # before anything that can plausibly fail, and goDoCommand no-ops without
-      # logging when a command is unsupported. Only a failure earlier than that
-      # (observer topic gone, key_close renamed) restores tab-closing. The catch
-      # below covers only addObserver; the listener runs later and reports to
-      # the Browser Console (Ctrl+Shift+J).
+      # If a Firefox update breaks this, Ctrl+W most likely goes silent; errors
+      # appear in the Browser Console (Ctrl+Shift+J).
       package = pkgs.firefox.override {
         extraAutoConfig = ''
           pref("general.config.sandbox_enabled", false);
@@ -102,7 +62,6 @@
           }
         '';
       };
-      # TODO: profile settings, such as userchrome, extensions, etc.
 
       profiles.default = {
         isDefault = true;
@@ -231,7 +190,7 @@
           "layout.css.has-selector.enabled" = true; # For conditionally hiding tabs
 
           # Customization
-          "browser.theme.content-theme" = 0; # Why doesn't this apply?
+          "browser.theme.content-theme" = 0;
           "browser.theme.toolbar-theme" = 0;
           "browser.toolbars.bookmarks.visibility" = "newtab";
           # No annoying sponsored/Pocket stuff
@@ -239,18 +198,9 @@
           "browser.newtabpage.activity-stream.showSponsored" = false;
           "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
 
-          # Route file dialogs through xdg-desktop-portal instead of Firefox's
-          # in-process GTK3 chooser, which ABORTS the whole browser here: the
-          # GTK chooser opens org.gtk.Settings.FileChooser via GSettings, that
-          # schema is absent from this session's XDG_DATA_DIRS (`gsettings
-          # list-schemas` → "No schemas installed" — nixpkgs' firefox wrapper
-          # adds only adwaita-icon-theme, and gtk3 ships its schemas under
-          # share/gsettings-schemas/<name>/, which nothing puts on the session
-          # path), and a missing schema is a fatal g_error() → abort. With
-          # `browser.download.useDownloadDir = false` (always ask where to
-          # save) that fired on every single download. The portal's chooser
-          # runs out-of-process in xdg-desktop-portal-gtk, which IS wrapped
-          # with its own gtk3 schemas, so it resolves fine. 1 = always.
+          # Use the out-of-process portal chooser; Firefox's in-process GTK3
+          # chooser aborts when the session lacks GTK's GSettings schemas. See
+          # GSETTINGS_SCHEMA_DIR in modules/desktop/hyprland.nix. 1 = always.
           "widget.use-xdg-desktop-portal.file-picker" = 1;
 
           # Tracking protection

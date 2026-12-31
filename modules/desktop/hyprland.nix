@@ -204,9 +204,9 @@ in
         # Program paths are Lua locals in the generated file (configType is
         # "lua", which has no `$var` indirection). The bar is not here: it runs
         # as the eww-daemon and eww-bars user units below. When the launcher
-        # module is enabled, $menu is walker, resolved through
-        # modules/desktop/launcher.nix's service package so the bind and the resident
-        # service are the same build.
+        # module is enabled, `menu` is walker, resolved through
+        # modules/desktop/launcher.nix's service package so the bind and the
+        # resident service are the same build.
         terminal = {
           _var = "${pkgs.kitty}/bin/kitty";
         };
@@ -216,14 +216,6 @@ in
 
         # Environment. Each entry is hl.env(name, value).
         env = [
-          # "LIBVA_DRIVER_NAME,nvidia"
-          # "XDG_SESSION_TYPE,wayland"
-          # WLR_NO_HARDWARE_CURSORS was set here and did nothing: Hyprland
-          # dropped wlroots at 0.42, and this closure holds no wlroots
-          # derivation at all, so nothing could ever have read it. Software
-          # cursors are in force regardless, via `cursor:no_hardware_cursors`
-          # at its default of Auto — AGENTS.md carries the mechanism, and what
-          # forcing it to 0 would and would not settle.
           {
             _args = [
               "HYPRCURSOR_THEME"
@@ -236,30 +228,14 @@ in
               "24"
             ];
           }
-          # GTK derives its Xft DPI from the org.gnome.desktop.interface
-          # GSettings schema (text-scaling-factor). That schema ships in
-          # gsettings-desktop-schemas, which is on NO XDG_DATA_DIRS entry here
-          # (neither /run/current-system/sw nor the HM profile expose a
-          # share/glib-2.0/schemas), so GTK never sets xft-dpi and
-          # gdk_screen_get_resolution() keeps its "unset" sentinel of -1.
-          # Firefox converts the system font's *point* size to pixels with
-          # `pt * dpi / 72`, so a -1 DPI yields a NEGATIVE font size (10pt ->
-          # -0.138889px) and every chrome label — tab titles, URL bar, menus —
-          # renders as nothing. Page content is unaffected (CSS px), as are
-          # icons, which is why the browser otherwise looks fine.
-          #
-          # gtk3's own schema dir is listed alongside it because
-          # org.gtk.Settings.FileChooser lives there, NOT in
-          # gsettings-desktop-schemas — and a missing schema is a fatal
-          # g_error(), so GTK3's in-process file chooser aborts the whole
-          # app rather than degrading. That is what crashed Firefox on every
-          # download; see modules/desktop/firefox.nix. Apps wrapped by wrapGAppsHook
-          # (chromium, xdg-desktop-portal-gtk) carry their own copies and were
-          # never affected, which is what made this look Firefox-specific.
-          #
-          # GSETTINGS_SCHEMA_DIR is colon-separated and additive (searched
-          # alongside XDG_DATA_DIRS), so this only adds the missing schemas
-          # without hiding any other app's.
+          # GTK reads text-scaling-factor from the org.gnome.desktop.interface
+          # schema (gsettings-desktop-schemas) to derive xft-dpi. Without it GTK
+          # leaves xft-dpi at -1; Firefox computes pt * dpi / 72, yielding a
+          # negative font size and vanishing chrome labels. gtk3 is included
+          # for org.gtk.Settings.FileChooser, whose absence aborts GTK3's
+          # in-process file chooser (see modules/desktop/firefox.nix).
+          # GSETTINGS_SCHEMA_DIR is additive alongside XDG_DATA_DIRS; wrapped
+          # apps already carry their own copies.
           {
             _args = [
               "GSETTINGS_SCHEMA_DIR"
@@ -277,20 +253,13 @@ in
 
             # border_size and the 45deg gradient are the shipped config's
             # shape; the colours are Catppuccin's, so they follow darkman
-            # between Latte and Frappe -- which the stock cyan-to-green
-            # cannot, its hexes having been picked against a dark
-            # background only.
-            #
-            # mauve -> blue rather than a translation of the stock
-            # cyan-to-green (which would be teal -> green): the pair is
-            # the more recognisably Catppuccin one, and the accents keep
-            # their own lightness spread in both flavours. The contrast
-            # rules elsewhere in this repo do not apply -- they are about
-            # text against `base`, and a border is judged against the
-            # wallpaper behind it.
-            #
-            # Inactive is surface1, a step up from the window background,
-            # so an unfocused border reads as present but subordinate.
+            # between Latte and Frappe. mauve -> blue is the recognisably
+            # Catppuccin pair and keeps each accent's lightness spread in both
+            # variants, unlike the stock cyan-to-green chosen against a dark
+            # background only. Border contrast is judged against the wallpaper,
+            # not the text-against-`base` rules used elsewhere. Inactive is
+            # surface1, a step above the window background, so an unfocused
+            # border reads as present but subordinate.
             border_size = 2;
             col = {
               active_border = {
@@ -318,20 +287,14 @@ in
               vibrancy = 0.1696;
             };
 
-            # Frappe's is the conventional dark drop, at the compiled
-            # defaults, written out so the two flavours sit side by side.
+            # Frappe uses the conventional dark drop at Hyprland's compiled
+            # defaults, written out so the two variants sit side by side.
             #
-            # Latte's is a pale rim in `base`, doing a different job. A
-            # border can't glow on Latte: the window is L 0.958 (OKLCH),
-            # and of saturated sRGB only pure yellow is lighter. So a
-            # dark accent has near-white on one side and a dark
-            # wallpaper on the other -- the polarity flips across 2px,
-            # and it reads as neither. `base` outside the border too
-            # gives it light on both sides, Frappe's geometry mirrored:
-            # the accent then sits ~0.40 L from each neighbour, against
-            # Frappe's ~0.44. Range and alpha are the smallest that
-            # still register; only the first pixel or two outside the
-            # border has to be light.
+            # Latte uses a pale rim in `base`: its window is L 0.958 (OKLCH),
+            # so a dark accent would sit between a near-white window and a dark
+            # wallpaper, flipping polarity across 2px. `base` outside the border
+            # too gives light on both sides, mirroring Frappe's geometry; range
+            # and alpha are the smallest that register.
             shadow = {
               enabled = true;
               range = if isLight then 6 else 4;
@@ -395,16 +358,10 @@ in
             key = "Q";
             dsp = "hl.dsp.window.close()";
           })
-          # Toggle fullscreen. True fullscreen (state 2): fills the whole
-          # output and covers the bar, where the maximise state (1) stops at the
-          # bar's reserved strut. This bind only ever uses fullscreen; it does
-          # not touch maximise.
-          #
-          # `action` is spelled out because leaving it off reads wrong. It
-          # defaults to "toggle", so `{ mode = "fullscreen" }` alone means
-          # "toggle the fullscreen flag", not "become fullscreen" -- the same
-          # default that made the pre-migration hyprlang `fullscreen, 0` a
-          # toggle too. "set" and "unset" are the state-setting forms.
+          # Toggle fullscreen (state 2): fills the output and covers the bar;
+          # maximise (state 1) stops at the bar's strut. `action` must be
+          # explicit because the mode default is "toggle" (not "become
+          # fullscreen"); "set" and "unset" set state.
           (mkBind {
             key = "F";
             dsp = ''hl.dsp.window.fullscreen({ action = "toggle", mode = "fullscreen" })'';
@@ -607,14 +564,10 @@ in
             dsp = "hl.dsp.workspace.move({ monitor = \"r\" })";
           })
 
-          # Special workspace (scratchpad), managed by hyprscratch: the pad
-          # is defined in hypr/hyprscratch.conf and `toggle magic` works on
-          # special:magic. hyprscratch's dispatcher adds the "special:"
-          # prefix itself. The move bind below still needs the full
-          # "special:magic" because window.move takes a workspace selector.
-          # A window in the pad is flipped; an empty pad captures a window
-          # matching `title` from the active workspace, and with no command
-          # to spawn, an otherwise empty pad just shows or hides.
+          # Special workspace (scratchpad) managed by hyprscratch; `toggle
+          # magic` targets special:magic. The move bind below needs the full
+          # name because window.move takes a workspace selector; capture rules
+          # live in hypr/hyprscratch.conf.
           (mkBind {
             key = "S";
             dsp = "hl.dsp.exec_cmd(\"${hyprscratch}/bin/hyprscratch toggle magic\")";
@@ -813,7 +766,6 @@ in
             };
             opacity = 0.9;
           }
-          # TODO: Allow fullscreen for P-i-P
 
           # Fix menus closing in a few applications
           {
@@ -832,25 +784,20 @@ in
         };
       };
 
-      # `hl.exec_cmd` runs immediately (the old `exec`). The `hl.on` startup
-      # hook is unused now: the tray applets and swaync are user units.
+      # Runs on every config reload.
       extraConfig = ''
-        -- Run on every config reload
         hl.exec_cmd("${pkgs.hyprshade}/bin/hyprshade auto")
       '';
 
-      # Extra Lua files under ~/.config/hypr; attribute names are Lua module
-      # names, and each gets a require(...) added to the generated
-      # hyprland.lua. Empty for now — use this instead of xdg.configFile plus
-      # a hand-written require in extraConfig when helper code grows.
+      # Extra Lua files under ~/.config/hypr; keys become module names, with a
+      # require(...) added to hyprland.lua. Use this instead of xdg.configFile
+      # plus a manual require in extraConfig when helper code grows.
       extraLuaFiles = { };
     };
 
-    # Cursors
-    # XCursor: real Breeze (used by XWayland clients and anything querying XCursor).
-    # Hyprcursor: rose-pine-hyprcursor — wired up below via Hyprland env + the
-    # xdg.dataFile symlink so libhyprcursor finds it. (No hyprcursor-format
-    # Breeze exists; rose-pine cursors are Breeze-derived and visually similar.)
+    # Cursors: Breeze XCursor for XWayland/XCursor clients and the
+    # rose-pine-hyprcursor theme via HYPRCURSOR_THEME plus the data symlink
+    # below.
     home.pointerCursor = {
       enable = lib.mkDefault true;
       gtk.enable = lib.mkDefault true;
@@ -865,7 +812,8 @@ in
     xdg.dataFile."icons/rose-pine-hyprcursor".source =
       "${pkgs.rose-pine-hyprcursor}/share/icons/rose-pine-hyprcursor";
 
-    # Theme (GTK theme + dconf color-scheme live in modules/theme.nix)
+    # Qt uses the GTK3 platform theme, so Qt apps follow the GTK theme from
+    # modules/theme.nix.
     qt = {
       enable = lib.mkDefault true;
       platformTheme.name = "gtk3";
@@ -894,13 +842,11 @@ in
         rules = size monitor_w*0.6 monitor_h*0.6
       }
 
-      # The magic special workspace, managed as a handle only: no command,
-      # so hyprscratch never spawns into it. The pad is found by this
-      # workspace name, so SUPER+S toggles whatever is in special:magic.
-      # `title` is still the matcher for what to capture from the active
-      # workspace when the pad is empty; with no command and nothing
-      # matching, SUPER+S just shows or hides the empty workspace.
-      # Windows moved in with SUPER+SHIFT+S ride along.
+      # The magic special workspace is a handle only (no command, so
+      # hyprscratch never spawns into it). `title` is the matcher for capturing
+      # a window from the active workspace when the pad is empty; SUPER+S
+      # toggles special:magic, and windows moved in with SUPER+SHIFT+S ride
+      # along.
       magic {
         title = magic
         options = special
@@ -951,21 +897,14 @@ in
     };
 
     # Yakuake-like terminal pad daemon. `init` runs in the foreground and
-    # kills a stale daemon by its socket, so the unit needs no ExecStartPre.
-    # Restart=on-failure: a deliberate `hyprscratch kill` exits 0 and stays
-    # quit; a crash comes back. The config source is a restart trigger so
-    # editing the pad definition restarts the daemon with the new one.
+    # kills a stale daemon by socket, so no ExecStartPre is needed.
+    # Restart=on-failure keeps a deliberate `hyprscratch kill` (exit 0) quit
+    # while reviving crashes; config and package-path changes both restart via
+    # X-Restart-Triggers/sd-switch.
     #
-    # ExecStart can move when the flake input advances (the store path
-    # names the package's hash). That is a unit-text change, so sd-switch
-    # restarts the daemon on its own rather than waiting for the config
-    # trigger.
-    #
-    # The socket is always /tmp/hyprscratch/hyprscratch.sock -- a fixed path,
-    # not derived from the config like eww's, so a second `hyprscratch init`
-    # run to try a config binds the same name and the unit's daemon, finding
-    # itself displaced, exits. Testing a config means letting this daemon
-    # restart with it, not running a rival.
+    # The socket path is fixed (/tmp/hyprscratch/hyprscratch.sock), so a second
+    # `hyprscratch init` displaces this daemon. To try a config, let the unit
+    # restart rather than running a rival.
     systemd.user.services.hyprscratch = {
       Unit = {
         Description = "hyprscratch scratchpad daemon";
@@ -984,19 +923,12 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # Tray applets used to be exec-once entries, which put them in the session
-    # scope where systemd could neither see nor restart them. They are units
-    # now. eww owns org.kde.StatusNotifierWatcher, so each applet is PartOf
-    # eww-daemon and ordered after eww-bars: a daemon restart must take the
-    # applets with it, otherwise they keep running with no tray to register
-    # against. Restart=on-failure, not always: quitting from the tray exits 0
-    # and is a deliberate "not now". ExecStartPre claims the process from a
-    # pre-unit copy on the first switch; on a normal start there is nothing to
-    # kill, hence the leading `-`.
-    #
-    # StartLimitIntervalSec=0 matches the eww-daemon reasoning: a crash loop
-    # should not latch the unit for the rest of the session. RestartSec=5 is
-    # long enough that the default burst cannot be reached anyway.
+    # Tray applets are units, not exec-once entries, so systemd supervises them.
+    # eww owns org.kde.StatusNotifierWatcher: each applet is PartOf eww-daemon
+    # and after eww-bars so a daemon restart takes it too. Restart=on-failure
+    # keeps a tray "quit" (exit 0) deliberate; the leading `-` on ExecStartPre
+    # tolerates nothing to kill. StartLimitIntervalSec=0 avoids a session-long
+    # failed latch; RestartSec=5 already stays under the default burst.
     systemd.user.services.nm-applet = {
       Unit = {
         Description = "NetworkManager applet";
@@ -1022,12 +954,11 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # Blueman's applet, using the HM module so the package and unit come from
-    # one place. systemdTargets feeds PartOf/After/WantedBy together, which is
-    # why eww-daemon is in the list: the applet must not outlive the tray host.
-    # The module has no restart policy, and its After list cannot name
-    # eww-bars separately, so both are added here. The ExecStartPre matches the
-    # wrapper's command line; the process itself is `python`.
+    # Blueman applet via the HM module (package and unit from one place).
+    # systemdTargets wires PartOf/After/WantedBy; eww-daemon keeps the applet
+    # from outliving the tray host, and eww-bars is added separately because
+    # the module cannot name it. ExecStartPre matches the wrapper's command
+    # line.
     services.blueman-applet = {
       enable = lib.mkDefault true;
       systemdTargets = [
@@ -1052,52 +983,21 @@ in
     # not need the eww coupling.
     services.swaync.enable = lib.mkDefault true;
 
-    # eww's daemon, supervised. It used to start as a side effect of the first
-    # `eww open` in sync-bars, which left nothing watching it: this unit's Main
-    # PID was the script, so systemd saw a healthy unit while a dead daemon
-    # took every bar with it, and nothing recovered until the next hotplug.
-    # The worse half is that `eww open` starts a daemon whenever it cannot
-    # *reach* one, so a daemon that was merely busy got a second forked
-    # alongside it -- the newcomer rebound the socket and the original kept
-    # drawing a full set of bars that `eww active-windows` could no longer see
-    # or close, which is how every monitor ended up with two. Owning the
-    # lifetime here settles "is the daemon alive" by process supervision
-    # instead of over the very IPC that had broken, and lets sync-bars refuse to
-    # start one at all -- it passes --no-daemonize, which is only safe because
-    # this unit guarantees the daemon exists.
+    # eww's daemon, supervised because `eww open` forks a second daemon
+    # whenever it cannot reach the first, producing duplicate bars.
+    # `--no-daemonize` makes systemd own its lifetime; eww-bars is PartOf it so
+    # it reopens on restart. Restart this unit for a full config reload: the
+    # daemon holds its parsed config in memory and KillMode=control-group takes
+    # its listeners too.
     #
-    # This is the unit to restart for a full config reload -- a daemon holds
-    # its config parsed in memory, and systemd's default KillMode of
-    # control-group takes it down along with the listeners it spawned.
-    # eww-bars is PartOf it, so it comes too and reopens the bars.
+    # RestartSec=5 stays out of the default start limit (5 per 10s) during cold
+    # boot and logout races, where `eww daemon` fails fast because the
+    # compositor is unreachable; HYPRLAND_INSTANCE_SIGNATURE outlives Hyprland
+    # in the user manager, so ConditionEnvironment does not filter those out.
+    # StartLimitIntervalSec=0 is a backstop if RestartSec drops.
     #
-    # RestartSec=5, with StartLimitIntervalSec=0 behind it. `eww daemon` exits 1
-    # in ~40ms with "Failed to initialize GTK" whenever the compositor is not
-    # reachable -- a logout race, or a cold boot this unit wins -- and at 2s
-    # spacing a run of that walks into the default burst of 5 per 10s, which
-    # latches the unit `failed` for the rest of the session with nothing to
-    # restart it. ConditionEnvironment is no help: HYPRLAND_INSTANCE_SIGNATURE
-    # outlives Hyprland in the user manager's environment, so the condition
-    # still passes.
-    #
-    # At 5s the count cannot reach the burst before the 10s window resets, so
-    # the limit is already out of reach and StartLimitIntervalSec=0 is a
-    # backstop rather than the thing doing the work -- kept so that lowering
-    # RestartSec later cannot quietly restore a session-long silent latch. It
-    # is not free: a *propagated* restart bypasses RestartSec entirely, and with
-    # the limit switched off nothing else brakes such a loop. What keeps
-    # sync-bars off it is the 10-13s its retries take before it asks for a
-    # restart.
-    #
-    # PATH is deliberately inherited from the user manager (which carries the
-    # HM profile) rather than pinned. eww launches its own deflisten commands
-    # as `bash ./scripts/...`, and those shell out to a shifting set of tools --
-    # pinning PATH would mean enumerating every one and keeping that list in
-    # sync, silently breaking a widget as soon as one is added. The runtime
-    # tools group in home.packages is not that inventory either, and says so.
-    # Interpreters (one per script) and ripgrep are the exceptions and are
-    # pinned in ewwScripts, so there is no list to keep in sync and neither
-    # python3 nor ripgrep needs to be on PATH.
+    # PATH is inherited so deflisten's bare tool names resolve; only
+    # interpreters and ripgrep are pinned in ewwScripts.
     systemd.user.services.eww-daemon = {
       Unit = {
         Description = "eww widget daemon";
@@ -1105,23 +1005,17 @@ in
         After = [ "graphical-session.target" ];
         ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
         StartLimitIntervalSec = 0;
-        # Pull the bars up alongside the daemon. Every other edge between these
-        # two points bars -> daemon, so nothing propagates a *start* downward:
-        # `systemctl stop eww-daemon` leaves eww-bars `inactive` with
-        # Result=success -- invisible to `systemctl --failed` -- and a later
-        # `start eww-daemon` would not bring it back. `restart` was always fine;
-        # it is stop-then-start that stranded it.
+        # Pull bars up alongside the daemon: other edges only point bars ->
+        # daemon, so stopping the daemon leaves eww-bars inactive
+        # (Result=success, so not in --failed) and a later start would not
+        # bring it back.
         Wants = [ "eww-bars.service" ];
       };
       Service = {
-        # Kill any daemon this unit doesn't own before starting. A daemon
-        # holds its config parsed in memory, so one left over from a
-        # previous generation (or from the pre-unit exec-once) would serve
-        # the *old* widget tree. `-` because there is nothing to kill on a
-        # fresh login. This only reaches strays that still answer IPC --
-        # against a wedged one it fails and `eww daemon` rebinds the socket
-        # over the top, orphaning it, so this is a courtesy rather than a
-        # guarantee; for the unit's own daemon the cgroup teardown does it.
+        # Kill any stray daemon before starting: a leftover from a prior
+        # generation serves the old widget tree. `-` tolerates a fresh login;
+        # a wedged daemon that ignores IPC can only be rebound over, so this is
+        # a courtesy for strays while cgroup teardown handles this unit's own.
         ExecStartPre = "-${pkgs.eww}/bin/eww kill";
         ExecStart = "${pkgs.eww}/bin/eww daemon --no-daemonize";
         Slice = "session.slice";
@@ -1131,28 +1025,19 @@ in
       Install.WantedBy = [ "graphical-session.target" ];
     };
 
-    # One eww bar per connected monitor, re-synced on hotplug. A user unit
-    # rather than an exec-once so it restarts on failure and stops cleanly on
-    # logout.
-    #
-    # Hyprland's first exec-once hands HYPRLAND_INSTANCE_SIGNATURE to the
-    # systemd user environment via dbus-update-activation-environment before
-    # it starts the session target, so the script's socket2 path resolves.
+    # One eww bar per connected monitor, re-synced on hotplug; a user unit so
+    # it restarts on failure and stops cleanly on logout. Hyprland's first
+    # exec-once exports HYPRLAND_INSTANCE_SIGNATURE to the user environment, so
+    # the script's socket2 path resolves.
     systemd.user.services.eww-bars = {
       Unit = {
         Description = "Open an eww bar on each connected monitor";
-        # A fresh daemon has no windows open, so the bars have to be
-        # reopened against it. PartOf propagates a *restart* and not merely
-        # a stop, which is what makes that automatic. After only orders the
-        # start and settles nothing here.
-        #
-        # Requires= is deliberately absent. It propagates a restart just as
-        # PartOf does, so it adds no reach -- but it does add a failure mode:
-        # when the daemon exhausts a start limit, a Requires= dependent's start
-        # job is refused and it lands `inactive` with Result=success, absent
-        # from `systemctl --failed` and looking like a clean exit. Its
-        # immediate start job also bypasses RestartSec and spends one of the
-        # daemon's tries.
+        # Reopen bars against a fresh daemon: PartOf propagates restart, After
+        # only orders startup. Requires= is omitted because it propagates
+        # restart too but adds a failure mode: when the daemon hits its start
+        # limit, the dependent is refused and lands inactive with
+        # Result=success, not shown as failed, and its start job bypasses
+        # RestartSec.
         PartOf = [
           "graphical-session.target"
           "eww-daemon.service"
@@ -1162,58 +1047,31 @@ in
           "eww-daemon.service"
         ];
         ConditionEnvironment = "HYPRLAND_INSTANCE_SIGNATURE";
-        # As on the daemon, and a backstop for the same reason once RestartSec
-        # matches. Latching `failed` would be the worse failure here: a broken
-        # widget tree fails every start, and nothing would recover it, because
-        # fixing the yuck changes no unit text for sd-switch to act on. Looping
-        # in the journal is visible and self-clearing instead -- eww's filewatch
-        # reloads the daemon, and the next restart of this unit then succeeds.
+        # Backstop like on the daemon: latching failed would be worse here
+        # because a broken widget tree fails every start and fixing the yuck
+        # changes no unit text for sd-switch; journal looping is visible and
+        # self-clearing.
         StartLimitIntervalSec = 0;
-        # The gap this closes is sync-bars, not the listeners. Every file in
-        # ~/.config/eww is a symlink into one aggregate home-manager-files
-        # derivation, so a scripts-only edit repoints eww.scss and the yuck as
-        # well; eww's filewatch only matches paths ending .yuck/.scss/.css, so
-        # that repoint is precisely what trips it, and a reload calls stop_all()
-        # on the script vars before re-initialising, respawning every deflisten
-        # child. Verified with a comment-only script edit whose rendered scss and
-        # yuck were byte-identical: every listener took a new PID while the
-        # daemon kept its own.
-        # sync-bars is this unit's ExecStart rather than something eww launches,
-        # so no reload can touch it -- it held one PID across every such switch.
-        # Since the split this restart no longer reaches the daemon, so a changed
-        # *listener* script is picked up only by eww's filewatch above; this
-        # trigger covers sync-bars itself. Before it, the restart went through
-        # ExecStartPre=-eww kill and this cgroup and forced a re-parse too.
-        # Naming the scripts path here covers it, and makes the restart
-        # guaranteed rather than a side effect of how HM bundles files.
-        # sd-switch acts because the field is not on its ignore list: Description
-        # and Documentation are ignored, every other key is significant whether
-        # X-prefixed or not. X-Reload-Triggers would be actively wrong -- it
-        # selects the reload path, and this unit is CanReload=no.
-        # Tracked files only: an untracked new script neither deploys nor
-        # triggers, and is not even reported dirty. Scripts only, deliberately --
-        # the scss is generated per specialisation, so including it would fire
-        # this on every darkman transition.
+        # Restart sync-bars when the scripts path changes. A scripts edit
+        # repoints the shared HM files dir, tripping eww's filewatch
+        # (.yuck/.scss/.css reload), but sync-bars is this unit's ExecStart and
+        # no reload reaches it. sd-switch acts on any non-ignored key;
+        # X-Reload-Triggers is wrong because this unit is CanReload=no. Scripts
+        # only: eww.scss varies per specialisation and would fire on every
+        # darkman switch.
         X-Restart-Triggers = [ "${config.xdg.configFile."eww/scripts".source}" ];
       };
       Service = {
         ExecStart = "${pkgs.bash}/bin/bash ${config.xdg.configHome}/eww/scripts/sync-bars";
         Slice = "session.slice";
-        # "always", not "on-failure": the script's socat tail exits 0 when
-        # the Hyprland socket closes, which would otherwise leave the unit
-        # inactive with nothing reconciling. It also covers the script
-        # exiting 1 after the daemon stayed unreachable through every retry
-        # -- re-running the whole reconcile is the recovery. At real session
-        # end PartOf stops the unit, and a stop is not a restart trigger.
+        # "always" because the socat tail exits 0 when Hyprland's socket closes,
+        # and running sync-bars again is the recovery when the daemon stays
+        # unreachable; a real session-end stop is not a restart.
         Restart = "always";
-        # 5 rather than 2, matching the daemon. Not every failure path pays the
-        # retry loop's 10-13s: a config that loads but has no `bar` widget
-        # answers active-windows fine and fails only at `eww open`, so sync
-        # returns 1 at once and this interval alone sets the retry cadence. At 2s
-        # that is five starts inside ten seconds -- exactly the default burst --
-        # so what the unit did next would hinge on StartLimitIntervalSec rather
-        # than on this. At 5s the burst stays out of reach and that override goes
-        # back to being the backstop it is described as.
+        # Match the daemon's 5s: a config that loads without a bar widget fails
+        # at `eww open` immediately, and 2s spacing would start five times in
+        # ten seconds, hitting the default burst. 5s stays under it, leaving
+        # StartLimitIntervalSec=0 as the backstop.
         RestartSec = 5;
       };
       Install.WantedBy = [ "graphical-session.target" ];
@@ -1250,11 +1108,6 @@ in
       # https://wiki.hyprland.org/Hypr-Ecosystem/hyprlock/
       settings = {
         general = {
-          # hyprlock 0.9.x removed `general:grace`; the only way to set one is
-          # the --grace CLI flag. The idle listener passes --grace 5 (see
-          # hypridle below); manual Super+L and suspend run hyprlock without
-          # the flag, and its CLI default is 0, so they ask for the password
-          # immediately.
           ignore_empty_input = true;
         };
 
@@ -1416,11 +1269,10 @@ in
 
             {
               timeout = 300; # 5 min
-              # Launch hyprlock directly (not via loginctl) so we can pass --grace,
-              # giving 5s after the lock appears where any input dismisses it
-              # without a password. Manual lock + suspend still go through
-              # loginctl/lock_cmd, which runs hyprlock with no flag -- the CLI
-              # default is grace 0 -- so they require the password immediately.
+              # Launch hyprlock directly (not via loginctl) so --grace 5 gives
+              # 5s where input dismisses it without a password. Manual lock and
+              # suspend use lock_cmd with no flag, so they require the password
+              # immediately (CLI default 0).
               on-timeout = "${pkgs.procps}/bin/pgrep -x hyprlock || ${pkgs.hyprlock}/bin/hyprlock --grace 5";
             }
 

@@ -48,10 +48,9 @@ let
     mauve = "#ca9ee6";
   };
 
-  # nixpkgs passes --name Catppuccin-GTK to upstream install.sh, so the theme
-  # directories are Catppuccin-GTK-Light and Catppuccin-GTK-Frappe-Dark.
-  # An invalid gtkName results in referencing nonexistent files and broken
-  # themes or silent failures on some applications.
+  # gtkName must match the directories nixpkgs installs: upstream install.sh
+  # gets --name Catppuccin-GTK, giving Catppuccin-GTK-Light and
+  # Catppuccin-GTK-Frappe-Dark; a mismatch points at nonexistent theme files.
   gtkPkg =
     if isLight then
       pkgs.magnetic-catppuccin-gtk.override { shade = "light"; }
@@ -62,27 +61,30 @@ let
       };
   gtkName = if isLight then "Catppuccin-GTK-Light" else "Catppuccin-GTK-Frappe-Dark";
 
-  # The GTK theme's own index.theme names a recommended icon theme
-  # (`IconTheme=Tela-circle`), but that line is metadata nothing in this config
-  # ever read -- gtk-theme-name was set and icon theme was not, so every icon
-  # lookup fell through to hicolor, which by spec holds only application icons.
-  # That is why Elephant's provider icons (utilities-terminal for the runner,
-  # accessories-calculator for calc) rendered as the missing-image placeholder:
-  # those names live in Adwaita and nowhere on this machine's XDG_DATA_DIRS.
+  # Set the icon theme explicitly: otherwise GTK falls back to hicolor, which
+  # holds only application icons by spec, so Adwaita-named provider icons
+  # render as missing-image placeholders.
   #
-  # Papirus was chosen over the recommended Tela-circle because it carries all
-  # of the names Elephant asks for as FULL-COLOUR icons at the sizes a launcher
-  # uses. Tela has them too, but accessories-calculator and applications-internet
-  # exist there only as -symbolic variants, which GTK4 recolours to the current
-  # foreground colour -- so two rows would be tinted glyphs and two full-colour,
-  # inside one list. Both variants ship in this one package, and both cover the
-  # same names at 16x16/apps.
+  # Use Papirus rather than the GTK theme's recommended Tela-circle: Tela
+  # ships accessories-calculator and applications-internet only as -symbolic
+  # variants, which GTK4 recolours to the foreground colour, mixing tinted
+  # glyphs with full-colour icons. Papirus provides Light and Dark full-colour
+  # icons from one package.
   iconName = if isLight then "Papirus-Light" else "Papirus-Dark";
 
   flakeRef = "${config.modules.flake.path}#${config.modules.flake.output}";
 
   # Include optional module commands in theme switches only while those modules
   # are enabled.
+  #
+  # `wpaperctl` is load-bearing, unlike `eww reload`: the specialisation swap
+  # repoints `eww.scss` and eww's file watcher fires, but `wallpaper.toml` has
+  # the same store path in both specialisations, so sd-switch leaves wpaperd
+  # alone. Without the call a theme switch would leave the wallpaper unchanged.
+  #
+  # `|| true` is required: wpaperctl panics when the daemon socket is absent
+  # (normal during restart or teardown), which under `set -e` and the ERR trap
+  # would raise a critical "theme switch failed" popup.
   themeSwitchScript =
     specialisation:
     ''
@@ -109,15 +111,16 @@ in
       ];
       default = "frappe";
       description = ''
-        Catppuccin theme variant for `theme.palette` and GUI theme application:
-        latte (light) or frappe (dark). Terminal-facing tools follow the
-        terminal palette or light/dark report instead.
+        Catppuccin variant for `theme.palette` and GUI theme application:
+        latte (light) or frappe (dark). Most terminal tools follow the terminal
+        palette or light/dark report instead; kitty's palette and delta follow
+        this option.
       '';
     };
     palette = mkOption {
       type = types.attrsOf types.str;
       readOnly = true;
-      description = "Color tokens derived from theme.variant.";
+      description = "Colour tokens derived from theme.variant.";
     };
   };
 
@@ -125,10 +128,11 @@ in
     type = types.bool;
     default = true;
     description = ''
-      Enable GUI theme application, darkman, and the `light`/`dark`
-      specialisations. When disabled, `theme.palette` remains available and
-      terminal-facing tools still follow the terminal palette or light/dark
-      report, which suits SSH-only hosts.
+      Enable theme application: Catppuccin ports, GTK and icon themes,
+      kitty colour overrides, delta, portal Settings routing, darkman, and
+      the `light`/`dark` specialisations. When disabled, `theme.palette`
+      remains available and terminal-facing tools still follow the terminal
+      palette or light/dark report, which suits SSH-only hosts.
     '';
   };
 
@@ -138,11 +142,10 @@ in
     }
     (lib.mkIf config.modules.theme.enable {
       # Per-app opt-in. catppuccin/nix gates every port on
-      # `catppuccin.enable && <port>.enable`; `autoEnable` is the separate flag
-      # that enrols ports for you. Keeping autoEnable false makes the list below
-      # the complete set -- turning it on pulls in every port, including ones
-      # that conflict with qt.platformTheme.name="gtk" and the firefox extension
-      # config.
+      # `catppuccin.enable && <port>.enable`; `autoEnable` enrols ports
+      # automatically and would pull in ones that conflict with
+      # qt.platformTheme.name="gtk" and the firefox extension config. Keeping
+      # it false makes this list the complete set.
       catppuccin = {
         enable = lib.mkDefault true;
         autoEnable = false;
@@ -154,12 +157,11 @@ in
         # Terminal-facing ports deliberately absent:
         # - bat, fish, fzf, and Atuin use ANSI or built-in palette colours.
         # - Helix and Zellij select built-in dark/light themes from the host
-        #   terminal's colour-scheme report.
+        #   terminal's light/dark report.
         # - delta is configured below.
-        # catppuccin.hyprland stays disabled: window borders and the rest of this
-        # config read theme.palette directly (settings.general.col), so its
-        # colors block would be unused. It could be turned on now that configType
-        # is "lua", if a future theme wanted it.
+        # `catppuccin.hyprland` stays disabled: Hyprland reads `theme.palette`
+        # directly for borders and shadows (in modules/desktop/hyprland.nix),
+        # so the port's colour settings would be unused.
       };
 
       gtk = {
@@ -168,12 +170,13 @@ in
           name = gtkName;
           package = gtkPkg;
         };
-        # 26.05 changed gtk4.theme default to null; keep GTK4 mirroring the GTK theme.
+        # gtk4.theme defaults to null; set it so GTK4 mirrors the GTK theme.
         gtk4.theme = config.gtk.theme;
         gtk3.extraConfig.gtk-application-prefer-dark-theme = !isLight;
 
-        # Written as gtk-icon-theme-name in both gtk-3.0 and gtk-4.0 settings.ini,
-        # so Walker (GTK4), file dialogs and any other GTK app share one lookup.
+        # Written as gtk-icon-theme-name in both gtk-3.0 and gtk-4.0
+        # settings.ini, so Walker (GTK4), file dialogs, and other GTK apps share
+        # one lookup.
         iconTheme = {
           name = iconName;
           package = pkgs.papirus-icon-theme;
@@ -185,14 +188,14 @@ in
       };
 
       # Route portal Settings to darkman so portal-aware apps follow the theme
-      # (Qt/Flutter/Electron, e.g. RustDesk); the dconf setting above only
-      # reaches gsettings readers like libadwaita. Hyprland's portal has no
-      # Settings interface and darkman's UseIn=sway backend is not auto-selected
-      # under Hyprland, so name darkman explicitly -- but only while
-      # `services.darkman.enable` is true, or queries hit a stopped daemon.
+      # (Qt/Flutter/Electron, e.g. RustDesk); dconf above reaches only gsettings
+      # readers like libadwaita. Hyprland's portal has no Settings interface and
+      # darkman's UseIn=sway backend is not selected under Hyprland, so name
+      # darkman explicitly, only while `services.darkman.enable` is true or
+      # queries hit a stopped daemon.
       #
       # This user config shadows the system hyprland-portals.conf (one file is
-      # read, no merge), so restate default=hyprland;gtk for the other portals.
+      # read, no merge), so restate default=hyprland;gtk for other portals.
       xdg.configFile."xdg-desktop-portal/hyprland-portals.conf".text = ''
         [preferred]
         default=hyprland;gtk
@@ -201,92 +204,51 @@ in
         org.freedesktop.impl.portal.Settings=darkman
       '';
 
-      # Whichever two ANSI grey slots hug the background move one step along the
-      # ramp, away from it.
+      # These overrides keep the ANSI grey slots bat uses for punctuation and
+      # line numbers legible. bat's base16 theme draws punctuation with color7
+      # on Latte and line numbers with color8 on Frappe; ANSI numbering follows
+      # lightness, so the background-end pair flips with variant. overlay0 for
+      # the busier slot and surface2 for the other puts both one step from the
+      # background either way.
       #
-      # ANSI slot names are absolute -- 0 is black through 15 is bright white --
-      # and both flavours order them that way by lightness. What differs is which
-      # end the background sits at, so which pair goes quiet flips with the
-      # variant. That is correct by the convention, not a palette bug. The
-      # problem is that base16 themes use those slots as FOREGROUNDS -- bat draws
-      # punctuation with color7 on Latte and line numbers with color8 on Frappe --
-      # so on each variant the two slots nearest the background end up carrying
-      # text. Shifting each one step lifts them without turning structure into
-      # body text: the slot that carries the most text lands on overlay0 in both
-      # flavours, with comparable perceptual quietness on each. That is why this
-      # is expressed as a rule rather than two hand-tuned pairs.
-      #
-      # Tokens rather than hand-picked hex on purpose. The ramp is a designed
-      # curve in hue AND chroma, so a value generated by darkening keeps its
-      # source's chroma and lands under-saturated for its new lightness. The
-      # tokens sit on the curve by definition.
-      #
-      # These are deliberately NOT pushed to WCAG AA. They are structure --
-      # brackets, separators, box drawing -- which should stay subordinate to text
-      # you actually read. Kept well below the foreground luminance for that
-      # reason.
-      #
-      # The accents are deliberately untouched. A uniform contrast target is
-      # self-defeating: a contrast ratio IS a luminance measure, so forcing every
-      # accent to AA forces them all to the same lightness. That collapses the
-      # accent-to-accent contrast spread and makes the palette read as one dark
-      # mass -- chroma barely moves, so it is the lightness spread that is lost,
-      # not saturation.
-      #
-      # Works because kitty takes the last directive and home-manager's settings
-      # are emitted after the Catppuccin include.
+      # Palette tokens keep the ramp's hue and chroma variation that darkened
+      # hex loses. These sit below WCAG AA because they are structure (brackets,
+      # separators, box drawing), not body text; forcing accents to AA collapses
+      # their lightness spread. Home Manager emits these after the Catppuccin
+      # include, and kitty takes the last directive.
       programs.kitty.settings =
         if isLight then
           {
-            color7 = config.theme.palette.overlay0; # shifted one step
-            color15 = config.theme.palette.surface2; # shifted one step
+            color7 = config.theme.palette.overlay0;
+            color15 = config.theme.palette.surface2;
           }
         else
           {
-            color8 = config.theme.palette.overlay0; # shifted one step
-            color0 = config.theme.palette.surface2; # shifted one step
+            color8 = config.theme.palette.overlay0;
+            color0 = config.theme.palette.surface2;
           };
 
-      # delta uses its OWN defaults, told only which way the background goes.
+      # Keep `catppuccin.delta` disabled: it pins every decoration to hex, which
+      # is worse than delta's own defaults once delta knows the background is
+      # light. Without `light` delta assumes a dark terminal and paints
+      # near-black diff backgrounds on Latte; it is a no-op on Frappe but set
+      # from isLight so the variants stay symmetric.
       #
-      # catppuccin.delta pulled in a gitconfig defining every decoration as hex,
-      # which a contrast audit found worse than delta's defaults once delta knew
-      # the background was light. Bare defaults are the trap: with no config delta
-      # assumes a dark terminal and paints near-black diff backgrounds on Latte.
-      # One light/dark flag fixes that. On Frappe the flag is a no-op -- delta
-      # already assumes dark -- so it is set from isLight rather than
-      # conditionally omitted, to keep the two variants symmetric and the intent
-      # legible.
-      #
-      # This also drops a whole theme source: no more catppuccin-delta include.
-      #
-      # The syntax theme is kept separately, because decorations and syntax turn
-      # out to be independent choices and the catppuccin feature conflated them.
-      # With delta's own decorations, a contrast audit found Catppuccin the
-      # strongest syntax theme overall: flawless on Frappe and better than
-      # delta's default on Latte, though gruvbox-light does better on Latte at
-      # the cost of a different family in the diff view. Latte's worst remaining
-      # pair is its own green, which none of the tested truecolour themes
-      # escaped.
-      #
-      # OneHalf{Light,Dark} performed worst in that audit.
-      #
-      # No dependency on bat's theme cache: bat 0.26 bundles all four Catppuccin
-      # themes, so delta resolves them whether or not `bat cache --build` has run.
-      #
-      # NB delta's decorations stay truecolour either way, so its output remains
-      # baked into scrollback. base16 would make it palette-following but a
-      # contrast audit found it worse, for a structural reason rather than a
-      # tunable one: base16 draws code with color7/color15, which are deliberately
-      # quiet here because bat uses them for punctuation. One slot cannot be both
-      # quiet structure and readable code.
+      # The syntax theme is independent of decorations. Catppuccin Latte/Frappe
+      # fits both variants (gruvbox-light is slightly better on Latte but
+      # changes family in the diff view), and bat bundles both themes so no
+      # `bat cache --build` is needed. Decorations stay truecolour and bake into
+      # scrollback: base16 would follow the palette, but it draws code with
+      # color7/color15, which are deliberately quiet for bat's punctuation; one
+      # slot cannot be quiet structure and readable code at once.
       programs.delta.options = {
         light = isLight;
         syntax-theme = if isLight then "Catppuccin Latte" else "Catppuccin Frappe";
       };
 
-      # `dark` mirrors the base config (frappe). Declared so commands like
-      # `home-manager switch --specialisation (darkman get)` work symmetrically.
+      # Pin both variants so commands like
+      # `home-manager switch --specialisation (darkman get)` work
+      # symmetrically regardless of the base theme.variant.
       specialisation.dark.configuration = {
         theme.variant = "frappe";
       };
@@ -296,38 +258,24 @@ in
 
       services.darkman = {
         enable = lib.mkDefault true;
-        # Location is consumer-owned via native `services.darkman.settings`;
-        # leaving it unset generates no config file.
+        # Darkman settings, including geolocation, are consumer-owned via
+        # `services.darkman.settings`; leaving `settings` empty generates no
+        # config file.
 
-        # gsettings broadcast is omitted: org.gnome.desktop.interface schema
-        # isn't registered on this system (no gnome-settings-daemon). HM's
-        # activation phase writes the color-scheme directly to dconf, which
-        # libadwaita apps observe on next launch.
-        # When wallpaper is enabled, the wpaperctl line in `themeSwitchScript`
-        # is load-bearing, unlike eww reload beside it: a specialisation swap
-        # repoints eww.scss and the watcher fires anyway, but nothing in the
-        # wallpaper config depends on theme.variant, so wallpaper.toml is the
-        # same store path in both specialisations and sd-switch correctly leaves
-        # wpaperd alone. Without the call, a theme transition would not change
-        # the wallpaper at all.
-        #
-        # `|| true` is mandatory rather than defensive. wpaperctl panics outright
-        # when the daemon socket is absent -- normal during a restart in flight
-        # or a session teardown overlapping a transition -- and under this
-        # script's `set -e` plus the ERR trap, a wallpaper that merely failed to
-        # shuffle would raise a critical "theme switch failed" popup.
+        # The switch scripts cannot call gsettings: darkman runs as a systemd
+        # user service and does not inherit the session's `GSETTINGS_SCHEMA_DIR`
+        # (set in `modules/desktop/hyprland.nix`), so the
+        # `org.gnome.desktop.interface` schema is unavailable. Activation
+        # applies the color-scheme via `dconf.settings` above.
         darkModeScripts.switch-theme = themeSwitchScript "dark";
         lightModeScripts.switch-theme = themeSwitchScript "light";
       };
 
-      # Keep darkman running across activations. Updates will not apply to the
-      # running unit until you log out and back in, reboot, or restart darkman
-      # manually.
-      #
-      # An activation triggered by darkman runs inside darkman.service. If that
-      # activation stops darkman (because its unit changed), systemd kills the
-      # activation along with it, after some units have been stopped but before
-      # they are started again.
+      # Keep darkman running across activations; a changed unit applies only
+      # after logout, reboot, or a manual restart. An activation triggered by
+      # darkman runs inside darkman.service, so stopping the unit (because it
+      # changed) kills the activation after some units stop and before they
+      # restart.
       systemd.user.services.darkman = lib.mkIf config.services.darkman.enable {
         Unit.X-SwitchMethod = "keep-old";
       };

@@ -52,9 +52,10 @@ in
 
     # Point the client at the self-hosted server and enable unattended (password)
     # access. RustDesk rewrites RustDesk2.toml at runtime, so it must be a MUTABLE
-    # copy — a read-only /nix/store symlink breaks RustDesk's writes. Install it
-    # once, only if absent, so runtime edits (and the permanent password set via
-    # `rustdesk --password`, which lives in the separate RustDesk.toml) persist.
+    # copy -- a read-only /nix/store symlink breaks RustDesk's writes. Install
+    # it once, only if absent, so runtime edits (and the permanent password set
+    # via `rustdesk --password`, which lives in the separate RustDesk.toml)
+    # persist.
     home.activation.rustdeskConfig = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
       cfg="$HOME/.config/rustdesk/RustDesk2.toml"
       if [ ! -e "$cfg" ]; then
@@ -64,31 +65,24 @@ in
     '';
 
     # Pre-tick the screencast "Allow restore token" so unattended RustDesk
-    # reconnects don't re-prompt the Hyprland portal picker. This is xdph's OWN
-    # backend config (Hyprlang format) read from ~/.config/hypr/xdph.conf — NOT
-    # the frontend routing file, and the key is `screencopy` (not `screencast`).
-    # RustDesk must still request persist_mode for a token to be created (it does).
-    # The Settings→darkman portal *routing* lives in modules/theme.nix.
+    # reconnects do not re-prompt the xdg-desktop-portal-hyprland picker.
+    # This is xdg-desktop-portal-hyprland's own backend config (Hyprlang
+    # format), not the portal Settings routing in modules/theme.nix. The
+    # section is `screencopy`, not `screencast`. A token is only created when
+    # RustDesk requests `persist_mode`.
     xdg.configFile."hypr/xdph.conf".text = ''
       screencopy {
           allow_token_by_default = true
       }
     '';
 
-    # Run RustDesk headless inside the graphical session so the machine is reachable
-    # unattended. `--server` (not the bare GUI) is deliberate:
-    #   - The plain GUI opens a maximized window that home-manager `switch` re-spawns
-    #     on every activation (darkman sun-transitions, manual hm-switch, auto-upgrade):
-    #     closing the intrusive window leaves the unit stopped, so sd-switch restarts
-    #     it each time. `--server` runs with NO window — nothing to pop up or close, so
-    #     it stays running across switches and sd-switch leaves it alone.
-    #   - The systray icon is a separate `rustdesk --tray` process the GUI only spawns
-    #     when a standalone `--server` process exists (core_main.rs). `--server`
-    #     auto-spawns it, so this one unit yields both the server and the tray.
-    # It blocks in the foreground → Type=simple (default) tracks it; the --tray child
-    # shares the cgroup and is cleaned up on stop. Open the full GUI on demand with
+    # Run RustDesk headless in the graphical session so the machine stays
+    # reachable unattended. `--server` has no window, so activation-driven
+    # restarts cannot pop up a GUI that closing would leave stopped. It also
+    # auto-spawns the `rustdesk --tray` icon (the GUI only spawns it when a
+    # server process exists). It blocks in the foreground, so Type=simple tracks
+    # it and the tray child shares its cgroup. Open the full GUI on demand with
     # `rustdesk` or the tray's "Open" item.
-    # Mirrors the hyprpolkitagent user service in modules/desktop/hyprland.nix.
     systemd.user.services.rustdesk = {
       Unit = {
         Description = "RustDesk unattended server (headless)";

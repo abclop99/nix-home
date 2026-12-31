@@ -27,7 +27,7 @@ in
 
     # Fish uses its built-in ANSI defaults: truecolour themes are read once at
     # shell startup, so a shell open across a theme switch goes stale, while
-    # ANSI output recolours at draw time. Its syntax elements clear AA.
+    # ANSI output recolours at draw time.
     programs.fish = {
       enable = lib.mkDefault true;
       shellAliases = {
@@ -67,8 +67,8 @@ in
     };
 
     # Atuin's built-in default theme uses ANSI colours for most meanings, so it
-    # follows the terminal palette; catppuccin.atuin would bake a fixed flavour
-    # into hex. Its Important meaning is ANSI white (slot 15), which is
+    # follows the terminal palette; catppuccin.atuin would bake one fixed
+    # variant into hex. Its Important meaning is ANSI white (slot 15), which is
     # unreadable as selected-tab text on light palettes such as Catppuccin
     # Latte and plain light kitty. Derive the theme and use bright red (slot 9)
     # for Important; Annotation remains the default theme's fixed steelblue.
@@ -90,12 +90,10 @@ in
       historyWidget.command = ""; # Atuin already uses Ctrl+R
       enableFishIntegration = lib.mkDefault true;
       enableBashIntegration = lib.mkDefault true;
-      # base16 restricts fzf to the terminal's sixteen palette slots. It is not
-      # only about contrast: catppuccin.fzf puts hex into FZF_DEFAULT_OPTS,
-      # which is exported at shell login, so a shell open across a darkman
-      # switch runs even a brand-new fzf with the previous flavour's colours.
-      # Being an environment variable makes it the most stubborn case of that
-      # in this config -- worse than a config file, which at least gets re-read.
+      # base16 keeps fzf on the terminal's sixteen ANSI slots, which recolour
+      # with the palette. catppuccin.fzf puts fixed hex in FZF_DEFAULT_OPTS,
+      # exported at shell login, so a new fzf in an old shell keeps the
+      # previous variant's colours across a darkman switch.
       defaultOptions = [ "--color=base16" ];
     };
 
