@@ -59,8 +59,8 @@
     }:
     let
       mkPkgs =
-        system:
-        import nixpkgs {
+        nixpkgsInput: system:
+        import nixpkgsInput {
           inherit system;
           config = import ./nixpkgs-config.nix;
           overlays = [
@@ -75,16 +75,19 @@
       # extra modules for machine values/options, including the required
       # `home.username`, `home.homeDirectory`, `home.stateVersion`,
       # `modules.flake.path`, and `modules.flake.output` options, while this
-      # function keeps nixpkgs config, overlays, catppuccin, and flake inputs in
-      # one place.
+      # function keeps nixpkgs config, overlays, both package sets, catppuccin,
+      # and flake inputs in one place.
       mkHome =
         {
           system ? "x86_64-linux",
           modules ? [ ],
         }:
         home-manager.lib.homeManagerConfiguration {
-          pkgs = mkPkgs system;
-          extraSpecialArgs = { inherit inputs; };
+          pkgs = mkPkgs nixpkgs system;
+          extraSpecialArgs = {
+            inherit inputs;
+            pkgsUnstable = mkPkgs inputs.nixpkgs-unstable system;
+          };
           modules = [
             ./home.nix
             "${catppuccin}/modules/home-manager"

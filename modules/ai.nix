@@ -2,15 +2,9 @@
   config,
   lib,
   pkgs,
-  inputs,
+  pkgsUnstable,
   ...
 }:
-let
-  pkgs-unstable = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config = import ../nixpkgs-config.nix;
-  };
-in
 {
   options.modules.ai = {
     enable = lib.mkOption {
@@ -30,7 +24,7 @@ in
       programs = {
         opencode = {
           enable = lib.mkDefault true;
-          package = pkgs-unstable.opencode;
+          package = pkgsUnstable.opencode;
           extraPackages = with pkgs; [
             uv
           ];

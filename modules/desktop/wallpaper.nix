@@ -6,15 +6,10 @@
   config,
   lib,
   pkgs,
-  inputs,
+  pkgsUnstable,
   ...
 }:
 let
-  pkgs-unstable = import inputs.nixpkgs-unstable {
-    inherit (pkgs.stdenv.hostPlatform) system;
-    config = import ../../nixpkgs-config.nix;
-  };
-
   baseUrl = "https://hypr.land/imgs/blog/contestWinners";
 
   # The three winners and six honorable mentions from
@@ -102,7 +97,7 @@ in
       # "(image_picker) Fix queue handling when there are few images",
       # "(nvidia) Resolve EGL driver bugs" and "(config) Respect default
       # recursive value".
-      package = pkgs-unstable.wpaperd;
+      package = pkgsUnstable.wpaperd;
 
       # `default` is the base for every display, so no monitor is named
       # anywhere and an output that appears at runtime inherits this without
