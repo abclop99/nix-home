@@ -1,6 +1,7 @@
-# Randomised wallpapers from Hyprland's wallpaper contest, via wpaperd.
+# Configurable randomised wallpapers, defaulting to Hyprland's contest set,
+# via wpaperd.
 #
-# Three parts in order: a pinned image set fetched from hypr.land, an optional
+# Three parts in order: a configurable fetched image set, an optional
 # build-time downscale, and the wpaperd user service that cycles them.
 {
   config,
@@ -13,8 +14,8 @@ let
 
   baseUrl = "https://hypr.land/imgs/blog/contestWinners";
 
-  # Every image published at https://hypr.land/news/contestWinners/. Adding
-  # one is a name and a hash:
+  # The default set: every image published at
+  # https://hypr.land/news/contestWinners/. Adding one is a name and a hash:
   #
   #   nix hash convert --hash-algo sha256 --to sri (curl -s <url> | cut -d' ' -f1)
   #
@@ -32,13 +33,20 @@ let
     VDawg = "sha256-XNy7RH7O5jWWEOq1f/a35PDKGfXbTGSm5bYvL1o6PY8=";
   };
 
-  fetched = lib.mapAttrs (
+  contestImages = lib.mapAttrs' (
     name: hash:
-    pkgs.fetchurl {
+    lib.nameValuePair "${name}.png" {
       url = "${baseUrl}/${name}.png";
       inherit hash;
     }
   ) imageHashes;
+
+  fetched = lib.mapAttrs (
+    _: image:
+    pkgs.fetchurl {
+      inherit (image) url hash;
+    }
+  ) cfg.images;
 
   # One derivation per image rather than one for the whole set, so adding an
   # image builds only that image. `>` is ImageMagick's shrink-only geometry,
@@ -46,15 +54,13 @@ let
   # quoted or the shell takes it as a redirect.
   scale =
     name: src:
-    pkgs.runCommand "wallpaper-${name}.png" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
+    pkgs.runCommand "wallpaper-${name}" { nativeBuildInputs = [ pkgs.imagemagick ]; } ''
       magick ${src} -resize '${cfg.maxSize}>' $out
     '';
 
   images = if cfg.maxSize == null then fetched else lib.mapAttrs scale fetched;
 
-  wallpapers = pkgs.linkFarm "hyprland-contest-wallpapers" (
-    lib.mapAttrs' (name: src: lib.nameValuePair "${name}.png" src) images
-  );
+  wallpapers = pkgs.linkFarm "wallpaper-set" images;
 
   wallpaperDir = "${config.home.homeDirectory}/Pictures/Wallpapers";
 in
@@ -64,6 +70,30 @@ in
       type = lib.types.bool;
       default = false;
       description = "Enable wallpaper configuration.";
+    };
+    images = lib.mkOption {
+      type = lib.types.attrsOf (
+        lib.types.submodule {
+          options = {
+            url = lib.mkOption {
+              type = lib.types.str;
+              description = "Full URL to fetch the image from.";
+            };
+            hash = lib.mkOption {
+              type = lib.types.str;
+              description = "SRI hash of the image.";
+            };
+          };
+        }
+      );
+      default = contestImages;
+      description = ''
+        Images to install under `Pictures/Wallpapers/contest`, keyed by
+        filename (including extension). Defining this option replaces the
+        default Hyprland contest set wholesale; also override
+        `services.wpaperd.settings.default.queue-size` if supplying fewer
+        than five images.
+      '';
     };
     maxSize = lib.mkOption {
       type = lib.types.nullOr lib.types.nonEmptyStr;
@@ -115,8 +145,8 @@ in
         # Keep below the image count. image_picker.rs sets
         # `wrap = files.len() <= queue.len()`; with wrap on, the picker cycles
         # the buffered images instead of choosing new random ones once the
-        # buffer fills. wpaperd's default queue size is 10, so it exceeds a
-        # smaller image set. Raise this only in step with the image set.
+        # buffer fills. wpaperd's default queue size is 10, so it exceeds the
+        # default nine-image set. Raise or lower this with the image count.
         "queue-size" = lib.mkDefault 4;
       };
 
