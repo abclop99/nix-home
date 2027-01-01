@@ -265,10 +265,11 @@ in
         # config file.
 
         # The switch scripts cannot call gsettings: darkman runs as a systemd
-        # user service and does not inherit the session's `GSETTINGS_SCHEMA_DIR`
-        # (set in `modules/desktop/hyprland.nix`), so the
-        # `org.gnome.desktop.interface` schema is unavailable. Activation
-        # applies the color-scheme via `dconf.settings` above.
+        # user service and does not inherit the session's
+        # `GSETTINGS_SCHEMA_DIR` (set by `modules/desktop/gtk-schemas.nix`
+        # when enabled), so the `org.gnome.desktop.interface` schema is
+        # unavailable. Activation applies the color-scheme via
+        # `dconf.settings` above.
         darkModeScripts.switch-theme = themeSwitchScript "dark";
         lightModeScripts.switch-theme = themeSwitchScript "light";
       };

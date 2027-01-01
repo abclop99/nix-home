@@ -13,6 +13,8 @@ let
   inherit (config.theme) palette;
   isLight = config.theme.variant == "latte";
 
+  schemaDirs = config.home.sessionVariables.GSETTINGS_SCHEMA_DIR or null;
+
   # hyprscratch tracks its own branch (see the flake input). One binding for
   # the daemon unit and both toggle binds, so they can never disagree about
   # which build talks to the socket.
@@ -87,16 +89,6 @@ let
     };
   };
 
-  # GSettings schema dirs to hand the session; see the GSETTINGS_SCHEMA_DIR env
-  # entry below for why. nixpkgs installs these under share/gsettings-schemas/
-  # <name>/, one level deeper than the share/glib-2.0/schemas that GLib scans.
-  schemaDirs =
-    lib.concatMapStringsSep ":" (p: "${p}/share/gsettings-schemas/${p.name}/glib-2.0/schemas")
-      [
-        pkgs.gsettings-desktop-schemas
-        pkgs.gtk3
-      ];
-
   # eww's scripts with their interpreters and ripgrep resolved to store paths.
   # get-sound-info's `@rg@` placeholder is substituted below so the bar does not
   # rely on ripgrep being on PATH. The sources are not executable and every call
@@ -139,6 +131,7 @@ in
   };
 
   config = lib.mkIf config.modules.hyprland.enable {
+    modules.gtkSchemas.enable = lib.mkDefault true;
 
     # Other packages
     home.packages = with pkgs; [
@@ -206,21 +199,16 @@ in
               "24"
             ];
           }
-          # GTK reads text-scaling-factor from the org.gnome.desktop.interface
-          # schema (gsettings-desktop-schemas) to derive xft-dpi. Without it GTK
-          # leaves xft-dpi at -1; Firefox computes pt * dpi / 72, yielding a
-          # negative font size and vanishing chrome labels. gtk3 is included
-          # for org.gtk.Settings.FileChooser, whose absence aborts GTK3's
-          # in-process file chooser (see modules/desktop/firefox.nix).
-          # GSETTINGS_SCHEMA_DIR is additive alongside XDG_DATA_DIRS; wrapped
-          # apps already carry their own copies.
-          {
-            _args = [
-              "GSETTINGS_SCHEMA_DIR"
-              schemaDirs
-            ];
-          }
-        ];
+        ]
+        # Mirror the session variable into Hyprland's child environment so
+        # applications it launches see the schema dirs even when Hyprland
+        # itself did not inherit the login session.
+        ++ lib.optional (schemaDirs != null) {
+          _args = [
+            "GSETTINGS_SCHEMA_DIR"
+            (toString schemaDirs)
+          ];
+        };
 
         # Nested options are one hl.config({ ... }) table. The dotted hyprlang
         # keys become real nesting: col.active_border is a gradient table.

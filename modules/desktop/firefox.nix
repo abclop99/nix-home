@@ -7,6 +7,8 @@
 
 {
   config = lib.mkIf config.programs.firefox.enable {
+    modules.gtkSchemas.enable = lib.mkDefault true;
+
     # Firefox
     programs.firefox = {
       # 26.05 moved configPath to XDG; pin the pre-26.05 path to keep the existing profile.
@@ -199,8 +201,8 @@
           "browser.newtabpage.activity-stream.showSponsoredTopSites" = false;
 
           # Use the out-of-process portal chooser; Firefox's in-process GTK3
-          # chooser aborts when the session lacks GTK's GSettings schemas. See
-          # GSETTINGS_SCHEMA_DIR in modules/desktop/hyprland.nix. 1 = always.
+          # chooser aborts when GTK's GSettings schemas are missing. See
+          # GSETTINGS_SCHEMA_DIR in modules/desktop/gtk-schemas.nix. 1 = always.
           "widget.use-xdg-desktop-portal.file-picker" = 1;
 
           # Tracking protection

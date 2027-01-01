@@ -22,6 +22,7 @@
     ./modules/desktop/apps.nix
     ./modules/desktop/gaming.nix
     ./modules/desktop/groups.nix
+    ./modules/desktop/gtk-schemas.nix
     ./modules/desktop/hyprland.nix
     ./modules/desktop/keepassxc.nix
     ./modules/desktop/launcher.nix
