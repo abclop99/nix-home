@@ -71,10 +71,6 @@
       };
     };
 
-    home.sessionVariables = {
-      EDITOR = "hx";
-    };
-
     programs.gpg.enable = lib.mkDefault true;
     home.packages = lib.mkIf config.programs.gpg.enable [ pkgs.pinentry-all ];
 
