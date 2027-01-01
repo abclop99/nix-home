@@ -8,14 +8,17 @@ in
       type = types.str;
       example = "/home/user/.config/home-manager/private";
       description = ''
-        Path to the consumer flake that owns the Home Manager configuration.
+        Absolute path to the consumer flake that owns the Home Manager
+        configuration. Must be absolute so generated commands work regardless
+        of the current directory.
       '';
     };
     output = mkOption {
       type = types.str;
       example = "default";
       description = ''
-        `homeConfigurations` output attribute of the consumer flake.
+        `homeConfigurations` attribute name to select from the consumer flake,
+        without the `homeConfigurations.` prefix.
       '';
     };
   };

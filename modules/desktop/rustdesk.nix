@@ -25,7 +25,10 @@ in
     enable = lib.mkOption {
       type = lib.types.bool;
       default = false;
-      description = "Enable RustDesk configuration. Requires `rendezvousServer` to be non-empty.";
+      description = ''
+        Enable RustDesk configuration. The package, config, and service are
+        applied only when `rendezvousServer` is non-empty.
+      '';
     };
     rendezvousServer = lib.mkOption {
       type = lib.types.str;
@@ -44,9 +47,9 @@ in
     };
   };
 
-  # Stay completely inert unless enabled and real server values exist: a blank
-  # custom-rendezvous-server would make RustDesk silently fall back to its PUBLIC
-  # servers. The package, config, and autostart are all gated here.
+  # Stay completely inert unless enabled and a rendezvous server is configured:
+  # a blank custom-rendezvous-server would make RustDesk silently fall back to
+  # its PUBLIC servers. The package, config, and service are all gated here.
   config = lib.mkIf (cfg.enable && cfg.rendezvousServer != "") {
     home.packages = [ pkgs.rustdesk-flutter ];
 

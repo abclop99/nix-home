@@ -129,10 +129,11 @@ in
     default = true;
     description = ''
       Enable theme application: Catppuccin ports, GTK and icon themes,
-      kitty colour overrides, delta, portal Settings routing, darkman, and
-      the `light`/`dark` specialisations. When disabled, `theme.palette`
-      remains available and terminal-facing tools still follow the terminal
-      palette or light/dark report, which suits SSH-only hosts.
+      kitty colour overrides, delta, darkman and its portal Settings route,
+      and the `light`/`dark` specialisations. The portal route is configured
+      only while darkman is enabled. When disabled, `theme.palette` remains
+      available and terminal-facing tools still follow the terminal palette
+      or light/dark report, which suits SSH-only hosts.
     '';
   };
 
@@ -191,12 +192,13 @@ in
 
       # Route portal Settings to darkman so portal-aware apps follow the theme
       # (Qt/Flutter/Electron, e.g. RustDesk); dconf above reaches only gsettings
-      # readers like libadwaita. Hyprland's portal has no Settings interface and
-      # darkman's UseIn=sway backend is not selected under Hyprland, so name
-      # darkman explicitly, only while `services.darkman.enable` is true or
-      # queries hit a stopped daemon.
+      # readers like libadwaita. Hyprland's portal has no Settings interface,
+      # and darkman's portal backend declares `UseIn=sway`, so it is not
+      # selected under Hyprland; route Settings to darkman explicitly, but only
+      # while `services.darkman.enable` is true, or queries would hit a stopped
+      # daemon.
       #
-      # This user config shadows the system hyprland-portals.conf (one file is
+      # This user config replaces the system hyprland-portals.conf (one file is
       # read, no merge), so restate default=hyprland;gtk for other portals.
       xdg.configFile."xdg-desktop-portal/hyprland-portals.conf".text = ''
         [preferred]

@@ -136,7 +136,7 @@ in
     # Other packages
     home.packages = with pkgs; [
       networkmanagerapplet # Systray for NetworkManager
-      grimblast # Screenshot tool for hyprland
+      grimblast # Screenshot tool for Hyprland
 
       # Tools reached for at runtime by bare name. NOT the full inventory of
       # what eww's scripts need: get-sound-info's ripgrep path and script
@@ -162,7 +162,7 @@ in
     # the compositor is enabled. Disable `modules.hyprland.enable` instead.
     wayland.windowManager.hyprland = {
       enable = true;
-      # Hyprland only uses Lua now
+      # This configuration uses Hyprland's Lua format.
       configType = "lua";
       xwayland.enable = lib.mkDefault true;
 
@@ -317,7 +317,7 @@ in
             dsp = "hl.dsp.exec_cmd(\"grimblast copy area\")";
           })
 
-          ## Keybinds for window managment
+          ## Keybinds for window management
           # Close window
           (mkBind {
             mods = "SHIFT";
@@ -384,7 +384,7 @@ in
             key = "right";
             dsp = "hl.plugin.hy3.move_focus(\"r\")";
           })
-          # hjkl -> ynio on norman layout
+          # hjkl -> ynio on Norman layout
           # jkl; -> nioh on Norman layout
           (mkBind {
             key = "n";
@@ -652,7 +652,7 @@ in
           })
         ]
         ++ (
-          # workspaces Shortcuts
+          # Workspace shortcuts
           # binds $mod + [shift +] {1..10} to [move to] workspace {1..10}
           builtins.concatLists (
             builtins.genList (
@@ -694,7 +694,7 @@ in
             idle_inhibit = "fullscreen";
           }
 
-          # Floating, pinned, small in corner Picure-in-Picture window
+          # Floating, pinned, small in corner Picture-in-Picture window
           {
             match = {
               class = "firefox";
@@ -1079,7 +1079,7 @@ in
 
         # Explicit fadeIn/fadeOut. Hyprlock only registers the
         # `linear` bezier in its AnimationManager, so the global
-        # default ("default") falls back to a no-op and fades warp
+        # default (`default`) falls back to a no-op and fades snap
         # instantly. Pin fadeIn/fadeOut to `linear` so the speed
         # (deciseconds) actually applies. 10 = ~1s.
         animations = {
@@ -1227,7 +1227,7 @@ in
           listener = [
             {
               timeout = 270; # 4.5 min (30s before lock at 300s)
-              # Set monitor backlight to log
+              # Set monitor backlight low
               on-timeout = "${pkgs.brightnessctl}/bin/brightnessctl --save set 10% -e";
               # Restore monitor backlight
               on-resume = "${pkgs.brightnessctl}/bin/brightnessctl --restore";

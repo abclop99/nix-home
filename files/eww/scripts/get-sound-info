@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 
-# @rg@ is replaced with ripgrep's store path by ewwScripts.
+# ewwScripts replaces the ripgrep placeholder in the pipeline below with
+# ripgrep's store path.
 
 jaq -nc \
   --arg volume "$(pamixer --get-volume)" \

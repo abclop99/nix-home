@@ -17,7 +17,8 @@ let
   # The default set: every image published at
   # https://hypr.land/news/contestWinners/. Adding one is a name and a hash:
   #
-  #   nix hash convert --hash-algo sha256 --to sri (curl -s <url> | cut -d' ' -f1)
+  #   nix hash convert --hash-algo sha256 --to sri \
+  #     (curl -sL <url> | sha256sum | cut -d' ' -f1)
   #
   # There is no fallback if hypr.land ever changes or removes these: a hash
   # mismatch fails the build outright.
@@ -90,9 +91,10 @@ in
       description = ''
         Images to install under `Pictures/Wallpapers/contest`, keyed by
         filename (including extension). Defining this option replaces the
-        default Hyprland contest set wholesale; also override
-        `services.wpaperd.settings.default.queue-size` if supplying fewer
-        than five images.
+        default Hyprland contest set wholesale. Also lower
+        `services.wpaperd.settings.default.queue-size` below the number of
+        supplied images: the picker wraps when the set is no larger than the
+        queue.
       '';
     };
     maxSize = lib.mkOption {

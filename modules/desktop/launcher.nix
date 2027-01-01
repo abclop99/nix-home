@@ -105,7 +105,9 @@ in
           "calc"
           "menus"
         ];
-        # An empty query is "show me what I can launch", not a calc prompt.
+        # Empty queries show launcher entries. Keep calc in the list; it
+        # returns no rows for an empty query, so it adds no calculator prompt
+        # at rest.
         providers.empty = [
           "desktopapplications"
           "calc"

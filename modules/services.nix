@@ -16,12 +16,11 @@
     home.packages = lib.mkIf config.services.mpd.enable [ pkgs.mpc ];
 
     services.home-manager.autoUpgrade = {
-      # Disabled: this switches unattended over whatever network exists, but
-      # large substitutions here stall without the VPN (cloudflare-warp fails
-      # at boot). Worse, the script is `set -euo pipefail`, so a run that dies
-      # after `nix flake update` leaves flake.lock advanced with nothing
-      # switched — which breaks the next manual hm-switch too. Re-enable once
-      # the nix *daemon* has a working proxy (system-level, /persist/etc/nixos).
+      # Disabled by default: this switches unattended over whatever network is
+      # available and can stall on large substitutions. Worse, the script is
+      # `set -euo pipefail`, so a run that dies after `nix flake update` leaves
+      # flake.lock advanced with nothing switched -- breaking the next manual
+      # hm-switch too.
       enable = lib.mkDefault false;
       useFlake = lib.mkDefault true;
       flakeDir = lib.mkDefault config.modules.flake.path;

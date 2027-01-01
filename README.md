@@ -21,9 +21,9 @@ home-manager build --flake .#default
 The standalone output sets generic placeholder values for the required
 `home.username`, `home.homeDirectory`, `home.stateVersion`,
 `modules.flake.path`, and `modules.flake.output` options. Builds go into
-`./result`; per-variant outputs are under
-`./result/specialisation/{specialization}/`. Run `nix flake update` from the
-repository root to update pinned inputs.
+`./result`; the `dark` and `light` specialisations are under
+`./result/specialisation/`. Run `nix flake update` from the repository root to
+update pinned inputs.
 
 ## Consumer flakes
 
@@ -36,7 +36,7 @@ A minimal consumer flake:
 
 ```nix
 {
-  inputs.homeModules.url = "path:/path/to/public";
+  inputs.homeModules.url = "git+file:///path/to/public?ref=refs/heads/main";
 
   outputs =
     { homeModules, ... }:
@@ -49,11 +49,15 @@ A minimal consumer flake:
 ```
 
 `lib.mkHome` supplies this repository's pinned inputs, nixpkgs configuration,
-overlays, and catppuccin module, so the consumer only needs the `homeModules`
+overlays, and Catppuccin module, so the consumer only needs the `homeModules`
 input. Consumers that need their own `nixpkgs` or `home-manager` versions can
 declare those inputs and override the public flake's inputs via `follows`. The
 host module must set the required options listed under
 [Quick usage](#quick-usage).
+
+For a local Git checkout, include an explicit ref such as `?ref=refs/heads/main`
+in the input URL. Without one, Nix resolves the currently checked-out branch, so
+`nix flake update` follows whichever branch is checked out locally.
 
 ## Documentation
 
