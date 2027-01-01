@@ -139,17 +139,19 @@ in
   config = lib.mkMerge [
     {
       theme.palette = if isLight then paletteLatte else paletteFrappe;
+
+      # Set this even when theme application is off; leaving it unset makes
+      # catppuccin/nix treat the module as legacy-enabled and emit its
+      # auto-enroll warning. `mkDefault` still lets consumers opt in.
+      catppuccin.autoEnable = lib.mkDefault false;
     }
     (lib.mkIf config.modules.theme.enable {
       # Per-app opt-in. catppuccin/nix gates every port on
-      # `catppuccin.enable && <port>.enable`; `autoEnable` enrols ports
-      # automatically and would pull in ones that conflict with
-      # qt.platformTheme.name="gtk" and the firefox extension config. Keeping
-      # it false makes this list the complete set.
+      # `catppuccin.enable && <port>.enable`; with `autoEnable` false this
+      # list is the complete set, avoiding ports that conflict with
+      # qt.platformTheme.name="gtk" and the firefox extension config.
       catppuccin = {
         enable = lib.mkDefault true;
-        autoEnable = false;
-
         flavor = config.theme.variant;
         kitty.enable = lib.mkDefault true;
         zathura.enable = lib.mkDefault true;
